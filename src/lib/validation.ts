@@ -1,0 +1,170 @@
+import { z } from "zod";
+
+const optionalMediaUrlSchema = z
+  .string()
+  .trim()
+  .max(500, "URL gambar terlalu panjang")
+  .refine(
+    (val) =>
+      val === "" ||
+      val.startsWith("/") ||
+      val.startsWith("https://") ||
+      val.startsWith("http://"),
+    "URL harus berupa path lokal (/images/...) atau tautan http/https yang valid"
+  )
+  .optional()
+  .nullable();
+
+const optionalHttpUrlSchema = z
+  .string()
+  .trim()
+  .max(500, "Tautan terlalu panjang")
+  .refine(
+    (val) =>
+      val === "" || val.startsWith("https://") || val.startsWith("http://"),
+    "Tautan pendaftaran harus diawali https:// atau http://"
+  )
+  .optional()
+  .nullable();
+
+export const articleCreateSchema = z.object({
+  type: z.enum(["BERITA", "OPINI"]),
+  title: z
+    .string()
+    .trim()
+    .min(5, "Judul minimal 5 karakter")
+    .max(180, "Judul maksimal 180 karakter"),
+  excerpt: z
+    .string()
+    .trim()
+    .min(10, "Ringkasan minimal 10 karakter")
+    .max(400, "Ringkasan maksimal 400 karakter"),
+  content: z
+    .string()
+    .trim()
+    .min(30, "Isi tulisan minimal 30 karakter")
+    .max(40000, "Isi tulisan terlalu panjang"),
+  category: z.string().trim().min(2, "Kategori wajib dipilih").max(80),
+  tags: z.string().trim().max(240).optional().nullable(),
+  coverImage: optionalMediaUrlSchema,
+  status: z.enum(["DRAFT", "PENDING", "PUBLISHED"]).optional(),
+  featured: z.boolean().optional(),
+});
+
+export const articleUpdateSchema = articleCreateSchema.partial().extend({
+  featured: z.boolean().optional(),
+  status: z.enum(["DRAFT", "PENDING", "PUBLISHED", "REJECTED"]).optional(),
+});
+
+export const agendaCreateSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(5, "Nama kegiatan minimal 5 karakter")
+    .max(180, "Nama kegiatan maksimal 180 karakter"),
+  description: z
+    .string()
+    .trim()
+    .min(15, "Deskripsi kegiatan minimal 15 karakter")
+    .max(15000, "Deskripsi terlalu panjang"),
+  coverImage: optionalMediaUrlSchema,
+  startDate: z.string().trim().min(1, "Tanggal mulai wajib diisi"),
+  endDate: z.string().trim().optional().nullable(),
+  timeText: z
+    .string()
+    .trim()
+    .min(2, "Waktu pelaksanaan wajib diisi")
+    .max(120),
+  location: z
+    .string()
+    .trim()
+    .min(3, "Lokasi kegiatan wajib diisi")
+    .max(240),
+  organizer: z
+    .string()
+    .trim()
+    .min(3, "Penyelenggara wajib diisi")
+    .max(160),
+  category: z.string().trim().min(2, "Kategori agenda wajib dipilih").max(80),
+  registrationUrl: optionalHttpUrlSchema,
+  contactPerson: z.string().trim().max(160).optional().nullable(),
+  status: z.enum(["DRAFT", "PENDING", "PUBLISHED"]).optional(),
+});
+
+export const agendaUpdateSchema = agendaCreateSchema.partial().extend({
+  status: z.enum(["DRAFT", "PENDING", "PUBLISHED", "REJECTED"]).optional(),
+});
+
+export const adminReviewSchema = z
+  .object({
+    entityType: z.enum(["article", "agenda"]),
+    id: z.string().trim().min(1, "ID konten wajib diisi"),
+    action: z.enum(["APPROVE", "REJECT"]),
+    reviewNote: z.string().trim().max(1000).optional().nullable(),
+  })
+  .refine(
+    (data) =>
+      data.action === "APPROVE" ||
+      Boolean(data.reviewNote && data.reviewNote.trim().length >= 5),
+    {
+      message: "Catatan revisi minimal 5 karakter saat mengembalikan konten",
+      path: ["reviewNote"],
+    }
+  );
+
+export const profileUpdateSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama lengkap minimal 2 karakter")
+    .max(120, "Nama lengkap maksimal 120 karakter"),
+  jabatan: z.string().trim().max(120).optional().nullable(),
+  bidang: z.string().trim().max(120).optional().nullable(),
+  asalPimpinan: z.string().trim().max(160).optional().nullable(),
+  bio: z.string().trim().max(1000).optional().nullable(),
+  phone: z.string().trim().max(40).optional().nullable(),
+  instagram: z.string().trim().max(80).optional().nullable(),
+  image: optionalMediaUrlSchema,
+});
+
+export const adminUserCreateSchema = z.object({
+  email: z.string().trim().email("Format email Google tidak valid"),
+  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(120),
+  role: z.enum(["ADMIN", "PIMPINAN", "ANGGOTA"]).default("PIMPINAN"),
+  jabatan: z.string().trim().max(120).optional().nullable(),
+  bidang: z.string().trim().max(120).optional().nullable(),
+  asalPimpinan: z.string().trim().max(160).optional().nullable(),
+  showInLeadership: z.boolean().optional(),
+  leadershipOrder: z.number().int().min(1).max(999).optional(),
+});
+
+export const adminUserUpdateSchema = z.object({
+  name: z.string().trim().min(2).max(120).optional(),
+  role: z.enum(["ADMIN", "PIMPINAN", "ANGGOTA"]).optional(),
+  jabatan: z.string().trim().max(120).optional().nullable(),
+  bidang: z.string().trim().max(120).optional().nullable(),
+  asalPimpinan: z.string().trim().max(160).optional().nullable(),
+  isActive: z.boolean().optional(),
+  showInLeadership: z.boolean().optional(),
+  leadershipOrder: z.number().int().min(1).max(999).optional(),
+});
+
+export const orgProfileUpdateSchema = z.object({
+  name: z.string().trim().min(5).max(200),
+  shortName: z.string().trim().min(3).max(80),
+  periode: z.string().trim().min(3).max(120),
+  tagline: z.string().trim().min(5).max(220),
+  about: z.string().trim().min(20).max(5000),
+  vision: z.string().trim().min(10).max(2000),
+  mission: z.string().trim().min(10).max(4000),
+  history: z.string().trim().min(20).max(5000),
+  address: z.string().trim().min(5).max(500),
+  email: z.string().trim().email("Email organisasi tidak valid"),
+  phone: z.string().trim().min(5).max(60),
+  instagram: z.string().trim().max(100),
+  youtube: z.string().trim().max(120),
+});
+
+export function getFirstZodError(error: z.ZodError): string {
+  return error.issues[0]?.message || "Data yang dikirim tidak valid.";
+}

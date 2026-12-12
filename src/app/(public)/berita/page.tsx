@@ -1,0 +1,162 @@
+import { and, desc, eq, like, or } from "drizzle-orm";
+import { Newspaper, Search } from "lucide-react";
+import Link from "next/link";
+import { ArticleCard } from "@/components/ArticleCard";
+import { db } from "@/db";
+import { articles, users } from "@/db/schema";
+import { BERITA_CATEGORIES } from "@/lib/constants";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Berita Gerakan",
+  description:
+    "Kabar terbaru kegiatan, perkaderan, prestasi ranting, dan gerakan dakwah pelajar PD IPM Kabupaten Jember.",
+};
+
+export default async function BeritaListPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; q?: string }>;
+}) {
+  const sp = await searchParams;
+  const selectedCategory =
+    typeof sp.category === "string" && sp.category.trim()
+      ? sp.category.trim()
+      : "Semua";
+  const searchQuery = typeof sp.q === "string" ? sp.q.trim() : "";
+
+  const conditions = [
+    eq(articles.status, "PUBLISHED"),
+    eq(articles.type, "BERITA"),
+  ];
+
+  if (selectedCategory !== "Semua") {
+    conditions.push(eq(articles.category, selectedCategory));
+  }
+
+  if (searchQuery) {
+    const pattern = `%${searchQuery}%`;
+    conditions.push(
+      or(like(articles.title, pattern), like(articles.excerpt, pattern))!
+    );
+  }
+
+  const rows = await db
+    .select({
+      id: articles.id,
+      type: articles.type,
+      title: articles.title,
+      slug: articles.slug,
+      excerpt: articles.excerpt,
+      content: articles.content,
+      coverImage: articles.coverImage,
+      category: articles.category,
+      publishedAt: articles.publishedAt,
+      createdAt: articles.createdAt,
+      views: articles.views,
+      featured: articles.featured,
+      author: {
+        id: users.id,
+        name: users.name,
+        jabatan: users.jabatan,
+        image: users.image,
+      },
+    })
+    .from(articles)
+    .leftJoin(users, eq(articles.authorId, users.id))
+    .where(and(...conditions))
+    .orderBy(desc(articles.featured), desc(articles.publishedAt), desc(articles.createdAt));
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="rounded-3xl border border-line border-t-4 border-t-primary bg-white p-7 sm:p-10">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-accent uppercase">
+          <Newspaper className="h-4 w-4" />
+          Kanal Warta Daerah
+        </span>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          Berita Gerakan PD IPM Jember
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-ink-muted sm:text-base">
+          Liputan resmi agenda daerah, perkaderan Taruna Melati, aksi sosial,
+          dan geliat Pimpinan Cabang serta Ranting se-Kabupaten Jember.
+        </p>
+
+        <form
+          action="/berita"
+          method="get"
+          className="mt-6 flex flex-col gap-3 sm:flex-row"
+        >
+          {selectedCategory !== "Semua" && (
+            <input type="hidden" name="category" value={selectedCategory} />
+          )}
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <input
+              type="text"
+              name="q"
+              defaultValue={searchQuery}
+              placeholder="Cari berita kegiatan atau cabang..."
+              className="w-full rounded-xl border border-line-strong bg-canvas py-2.5 pr-4 pl-10 text-sm text-ink outline-none focus:border-accent focus:bg-white"
+            />
+          </div>
+          <button
+            type="submit"
+            className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover"
+          >
+            Cari Berita
+          </button>
+        </form>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {["Semua", ...BERITA_CATEGORIES].map((cat) => {
+            const href =
+              cat === "Semua"
+                ? searchQuery
+                  ? `/berita?q=${encodeURIComponent(searchQuery)}`
+                  : "/berita"
+                : `/berita?category=${encodeURIComponent(cat)}${
+                    searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : ""
+                  }`;
+            const active = selectedCategory === cat;
+            return (
+              <Link
+                key={cat}
+                href={href}
+                className={`rounded-full border px-3.5 py-1.5 text-xs transition ${
+                  active
+                    ? "border-primary bg-primary font-bold text-ink"
+                    : "border-line bg-canvas font-semibold text-ink-muted hover:border-primary hover:text-ink"
+                }`}
+              >
+                {cat}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {rows.length > 0 ? (
+        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {rows.map((item) => (
+            <ArticleCard key={item.id} article={item} />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-8 rounded-2xl border border-line bg-white p-12 text-center">
+          <Newspaper className="mx-auto h-10 w-10 text-ink-muted" />
+          <p className="mt-3 text-base font-semibold text-ink">
+            Tidak ada berita yang cocok dengan filter ini.
+          </p>
+          <Link
+            href="/berita"
+            className="mt-3 inline-block text-sm font-bold text-accent hover:underline"
+          >
+            Tampilkan semua berita
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

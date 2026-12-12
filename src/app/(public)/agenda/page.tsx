@@ -1,0 +1,153 @@
+import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
+import { CalendarDays } from "lucide-react";
+import Link from "next/link";
+import { AgendaCard } from "@/components/AgendaCard";
+import { db } from "@/db";
+import { agendas } from "@/db/schema";
+import { AGENDA_CATEGORIES } from "@/lib/constants";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Agenda Kegiatan",
+  description:
+    "Jadwal kegiatan perkaderan, kajian pelajar, workshop, dan musyawarah PD & PC IPM Kabupaten Jember.",
+};
+
+export default async function AgendaListPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; category?: string }>;
+}) {
+  const sp = await searchParams;
+  const tab =
+    sp.tab === "past" || sp.tab === "all" ? sp.tab : "upcoming";
+  const selectedCategory =
+    typeof sp.category === "string" && sp.category.trim()
+      ? sp.category.trim()
+      : "Semua";
+
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
+  const conditions = [eq(agendas.status, "PUBLISHED")];
+
+  if (tab === "upcoming") {
+    conditions.push(gte(agendas.startDate, startOfToday));
+  } else if (tab === "past") {
+    conditions.push(lt(agendas.startDate, startOfToday));
+  }
+
+  if (selectedCategory !== "Semua") {
+    conditions.push(eq(agendas.category, selectedCategory));
+  }
+
+  const rows = await db
+    .select({
+      id: agendas.id,
+      title: agendas.title,
+      slug: agendas.slug,
+      description: agendas.description,
+      startDate: agendas.startDate,
+      timeText: agendas.timeText,
+      location: agendas.location,
+      organizer: agendas.organizer,
+      category: agendas.category,
+    })
+    .from(agendas)
+    .where(and(...conditions))
+    .orderBy(
+      tab === "upcoming" ? asc(agendas.startDate) : desc(agendas.startDate)
+    );
+
+  const tabs = [
+    { key: "upcoming", label: "Akan Datang" },
+    { key: "past", label: "Selesai" },
+    { key: "all", label: "Semua Agenda" },
+  ] as const;
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="rounded-3xl border border-line border-t-4 border-t-primary bg-white p-7 sm:p-10">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-accent uppercase">
+          <CalendarDays className="h-4 w-4" />
+          Kalender Gerakan
+        </span>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          Agenda Kegiatan PD IPM Jember
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-ink-muted sm:text-base">
+          Jadwal resmi perkaderan, diskusi literasi, pelatihan kader, dan
+          kegiatan kolaborasi bersama cabang serta ranting se-Kabupaten Jember.
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-2 border-b border-line pb-5">
+          {tabs.map((item) => {
+            const href = `/agenda?tab=${item.key}${
+              selectedCategory !== "Semua"
+                ? `&category=${encodeURIComponent(selectedCategory)}`
+                : ""
+            }`;
+            const active = tab === item.key;
+            return (
+              <Link
+                key={item.key}
+                href={href}
+                className={`rounded-xl px-4 py-2 text-sm font-bold transition ${
+                  active
+                    ? "bg-dark text-white"
+                    : "bg-canvas text-ink-muted hover:bg-zinc-200/70 hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {["Semua", ...AGENDA_CATEGORIES].map((cat) => {
+            const href = `/agenda?tab=${tab}${
+              cat !== "Semua" ? `&category=${encodeURIComponent(cat)}` : ""
+            }`;
+            const active = selectedCategory === cat;
+            return (
+              <Link
+                key={cat}
+                href={href}
+                className={`rounded-full border px-3.5 py-1.5 text-xs transition ${
+                  active
+                    ? "border-amber-300 bg-accent-soft font-bold text-accent-hover"
+                    : "border-line bg-white font-semibold text-ink-muted hover:border-primary hover:text-ink"
+                }`}
+              >
+                {cat}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {rows.length > 0 ? (
+        <div className="mt-8 space-y-4">
+          {rows.map((agenda) => (
+            <AgendaCard key={agenda.id} agenda={agenda} />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-8 rounded-2xl border border-line bg-white p-12 text-center">
+          <CalendarDays className="mx-auto h-10 w-10 text-ink-muted" />
+          <p className="mt-3 text-base font-semibold text-ink">
+            Tidak ada agenda kegiatan pada kategori/tab ini.
+          </p>
+          <Link
+            href="/agenda?tab=all"
+            className="mt-3 inline-block text-sm font-bold text-accent hover:underline"
+          >
+            Lihat seluruh riwayat agenda
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

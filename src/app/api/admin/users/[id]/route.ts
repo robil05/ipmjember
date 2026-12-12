@@ -1,0 +1,119 @@
+import { and, eq } from "drizzle-orm";
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { users } from "@/db/schema";
+import { requireAdmin } from "@/lib/auth";
+import { adminUserUpdateSchema, getFirstZodError } from "@/lib/validation";
+
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
+    const { id } = await context.params;
+    const [existing] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Akun pengguna tidak ditemukan." },
+        { status: 404 }
+      );
+    }
+
+    const body = await request.json().catch(() => null);
+    if (!body) {
+      return NextResponse.json(
+        { error: "Format payload JSON tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    const parsed = adminUserUpdateSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: getFirstZodError(parsed.error) },
+        { status: 400 }
+      );
+    }
+
+    const data = parsed.data;
+
+    if (id === auth.user.id && data.isActive === false) {
+      return NextResponse.json(
+        { error: "Tidak dapat menonaktifkan akun Admin Anda sendiri." },
+        { status: 400 }
+      );
+    }
+
+    const removingAdminStatus =
+      existing.role === "ADMIN" &&
+      existing.isActive &&
+      ((data.role && data.role !== "ADMIN") || data.isActive === false);
+
+    if (removingAdminStatus) {
+      const activeAdmins = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.role, "ADMIN"), eq(users.isActive, true)));
+
+      if (activeAdmins.length <= 1) {
+        return NextResponse.json(
+          { error: "Minimal harus ada satu Admin aktif di sistem." },
+          { status: 400 }
+        );
+      }
+    }
+
+    await db
+      .update(users)
+      .set({
+        name: data.name ?? existing.name,
+        role: data.role ?? existing.role,
+        jabatan:
+          data.jabatan !== undefined
+            ? data.jabatan?.trim() || null
+            : existing.jabatan,
+        bidang:
+          data.bidang !== undefined
+            ? data.bidang?.trim() || null
+            : existing.bidang,
+        asalPimpinan:
+          data.asalPimpinan !== undefined
+            ? data.asalPimpinan?.trim() || null
+            : existing.asalPimpinan,
+        isActive:
+          typeof data.isActive === "boolean" ? data.isActive : existing.isActive,
+        showInLeadership:
+          typeof data.showInLeadership === "boolean"
+            ? data.showInLeadership
+            : existing.showInLeadership,
+        leadershipOrder:
+          typeof data.leadershipOrder === "number"
+            ? data.leadershipOrder
+            : existing.leadershipOrder,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id));
+
+    const [updated] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+
+    return NextResponse.json({ user: updated });
+  } catch (error) {
+    console.error("PATCH /api/admin/users/[id] error:", error);
+    return NextResponse.json(
+      { error: "Gagal memperbarui data pengguna." },
+      { status: 500 }
+    );
+  }
+}

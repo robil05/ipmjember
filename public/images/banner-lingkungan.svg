@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg-ling" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#27272A"/>
+      <stop offset="100%" stop-color="#18181B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg-ling)"/>
+  <circle cx="950" cy="340" r="190" fill="#FFFDF5" fill-opacity="0.06"/>
+  <path d="M950 185C1030 235 1060 325 1010 410C960 475 885 450 865 375C845 295 885 225 950 185Z" fill="#FACC15"/>
+  <path d="M950 220V445M950 315L995 275M950 355L905 315" stroke="#18181B" stroke-width="8" stroke-linecap="round"/>
+  <rect x="96" y="128" width="260" height="38" rx="19" fill="#FACC15"/>
+  <text x="226" y="153" text-anchor="middle" fill="#18181B" font-family="sans-serif" font-size="15" font-weight="800" letter-spacing="1.2">PELAJAR PEDULI LINGKUNGAN</text>
+  <text x="96" y="254" fill="#FFFDF5" font-family="sans-serif" font-size="52" font-weight="800">Aksi Ekologi &amp;</text>
+  <text x="96" y="320" fill="#FACC15" font-family="sans-serif" font-size="52" font-weight="800">Bakti Sosial Jember</text>
+  <text x="96" y="390" fill="#E4E4E7" font-family="sans-serif" font-size="22">Pelajar Muhammadiyah Jember bergerak merawat bumi dan sesama.</text>
+</svg>
