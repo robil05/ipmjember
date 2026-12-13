@@ -3,7 +3,7 @@ import { and, desc, eq, like, or } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { articles, users } from "@/db/schema";
-import { requireAdmin, requireAuth, requirePimpinanOrAdmin } from "@/lib/auth";
+import { requireAdmin, requireAuth } from "@/lib/auth";
 import { generateUniqueSlug } from "@/lib/utils";
 import { articleCreateSchema, getFirstZodError } from "@/lib/validation";
 
@@ -118,7 +118,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await requirePimpinanOrAdmin();
+    const auth = await requireAuth();
     if (auth.error) return auth.error;
 
     const body = await request.json().catch(() => null);
@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
     const isAdmin = auth.user.role === "ADMIN";
     const now = new Date();
 
-    // Enforce approval workflow on server: PIMPINAN can never self-publish or mark featured.
+    // Enforce approval workflow on server: USER can never self-publish or mark featured.
     const nextStatus: "DRAFT" | "PENDING" | "PUBLISHED" = isAdmin
       ? data.status || "PENDING"
       : data.status === "DRAFT"

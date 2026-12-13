@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { articles, users } from "@/db/schema";
-import { getCurrentUser, requirePimpinanOrAdmin } from "@/lib/auth";
+import { getCurrentUser, requireAuth } from "@/lib/auth";
 import { articleUpdateSchema, getFirstZodError } from "@/lib/validation";
 
 export async function GET(
@@ -84,7 +84,7 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requirePimpinanOrAdmin();
+    const auth = await requireAuth();
     if (auth.error) return auth.error;
 
     const { id } = await context.params;
@@ -151,7 +151,7 @@ export async function PATCH(
         nextFeatured = false;
       }
     } else {
-      // PIMPINAN cannot publish directly; editing any article returns to DRAFT or PENDING.
+      // USER cannot publish directly; editing any article returns to DRAFT or PENDING.
       nextStatus = data.status === "DRAFT" ? "DRAFT" : "PENDING";
       nextFeatured = false;
       nextPublishedAt = null;
@@ -207,7 +207,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requirePimpinanOrAdmin();
+    const auth = await requireAuth();
     if (auth.error) return auth.error;
 
     const { id } = await context.params;

@@ -2,12 +2,13 @@ import { asc, desc } from "drizzle-orm";
 import { db } from "@/db";
 import { agendas, articles, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { normalizeUserRole } from "@/lib/constants";
 import { AdminUsersManager } from "./AdminUsersManager";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Kelola Pimpinan & Akun Google — Panel Admin",
+  title: "Kelola Pengguna (User & Admin) — Panel Admin",
 };
 
 export default async function AdminPenggunaPage() {
@@ -38,6 +39,7 @@ export default async function AdminPenggunaPage() {
 
   const enriched = allUsers.map((u) => ({
     ...u,
+    role: normalizeUserRole(u.role),
     articleCount: articleCounts.get(u.id) || 0,
     agendaCount: agendaCounts.get(u.id) || 0,
   }));

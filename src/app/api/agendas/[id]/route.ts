@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { agendas, users } from "@/db/schema";
-import { getCurrentUser, requirePimpinanOrAdmin } from "@/lib/auth";
+import { getCurrentUser, requireAuth } from "@/lib/auth";
 import { agendaUpdateSchema, getFirstZodError } from "@/lib/validation";
 
 export async function GET(
@@ -84,7 +84,7 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requirePimpinanOrAdmin();
+    const auth = await requireAuth();
     if (auth.error) return auth.error;
 
     const { id } = await context.params;
@@ -237,7 +237,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requirePimpinanOrAdmin();
+    const auth = await requireAuth();
     if (auth.error) return auth.error;
 
     const { id } = await context.params;

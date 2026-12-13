@@ -6,9 +6,9 @@ export const users = sqliteTable("users", {
   email: text("email").notNull().unique(),
   name: text("name").notNull(),
   image: text("image"),
-  role: text("role", { enum: ["ADMIN", "PIMPINAN", "ANGGOTA"] })
+  role: text("role", { enum: ["ADMIN", "USER"] })
     .notNull()
-    .default("ANGGOTA"),
+    .default("USER"),
   jabatan: text("jabatan"),
   bidang: text("bidang"),
   asalPimpinan: text("asal_pimpinan"),

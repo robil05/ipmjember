@@ -18,7 +18,6 @@ export default async function EditArtikelPage({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.role === "ANGGOTA") redirect("/dashboard");
 
   const { id } = await params;
   const [article] = await db

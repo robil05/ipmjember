@@ -130,7 +130,7 @@ export const profileUpdateSchema = z.object({
 export const adminUserCreateSchema = z.object({
   email: z.string().trim().email("Format email Google tidak valid"),
   name: z.string().trim().min(2, "Nama minimal 2 karakter").max(120),
-  role: z.enum(["ADMIN", "PIMPINAN", "ANGGOTA"]).default("PIMPINAN"),
+  role: z.enum(["ADMIN", "USER"]).default("USER"),
   jabatan: z.string().trim().max(120).optional().nullable(),
   bidang: z.string().trim().max(120).optional().nullable(),
   asalPimpinan: z.string().trim().max(160).optional().nullable(),
@@ -140,7 +140,7 @@ export const adminUserCreateSchema = z.object({
 
 export const adminUserUpdateSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
-  role: z.enum(["ADMIN", "PIMPINAN", "ANGGOTA"]).optional(),
+  role: z.enum(["ADMIN", "USER"]).optional(),
   jabatan: z.string().trim().max(120).optional().nullable(),
   bidang: z.string().trim().max(120).optional().nullable(),
   asalPimpinan: z.string().trim().max(160).optional().nullable(),

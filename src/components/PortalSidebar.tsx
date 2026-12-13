@@ -39,7 +39,6 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isPimpinanOrAdmin = user.role === "PIMPINAN" || user.role === "ADMIN";
   const isAdmin = user.role === "ADMIN";
 
   function isActive(href: string) {
@@ -53,7 +52,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
     <div className="flex h-full flex-col justify-between p-4">
       <div className="space-y-6">
         <div className="px-2 pt-1">
-          <BrandLogo href="/" subtitle="Portal Pimpinan & Admin" />
+          <BrandLogo href="/" subtitle="Portal User & Admin" />
         </div>
 
         <div className="rounded-2xl border border-line bg-canvas p-3.5">
@@ -111,38 +110,34 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
             }`}
           >
             <LayoutDashboard className="h-4 w-4" />
-            Dashboard Pimpinan
+            Dashboard
           </Link>
 
-          {isPimpinanOrAdmin && (
-            <>
-              <Link
-                href="/dashboard/tulis"
-                onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
-                  isActive("/dashboard/tulis")
-                    ? "bg-primary font-bold text-ink"
-                    : "font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
-                }`}
-              >
-                <PenSquare className="h-4 w-4" />
-                Tulis Berita / Opini
-              </Link>
+          <Link
+            href="/dashboard/tulis"
+            onClick={() => setMobileOpen(false)}
+            className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
+              isActive("/dashboard/tulis")
+                ? "bg-primary font-bold text-ink"
+                : "font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
+            }`}
+          >
+            <PenSquare className="h-4 w-4" />
+            Tulis Berita / Opini
+          </Link>
 
-              <Link
-                href="/dashboard/agenda/baru"
-                onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
-                  isActive("/dashboard/agenda")
-                    ? "bg-primary font-bold text-ink"
-                    : "font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
-                }`}
-              >
-                <CalendarPlus className="h-4 w-4" />
-                Ajukan Agenda
-              </Link>
-            </>
-          )}
+          <Link
+            href="/dashboard/agenda/baru"
+            onClick={() => setMobileOpen(false)}
+            className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
+              isActive("/dashboard/agenda")
+                ? "bg-primary font-bold text-ink"
+                : "font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
+            }`}
+          >
+            <CalendarPlus className="h-4 w-4" />
+            Ajukan Agenda
+          </Link>
         </div>
 
         {isAdmin && (
@@ -194,7 +189,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
               }`}
             >
               <Users className="h-4 w-4" />
-              Kelola Pimpinan
+              Kelola Pengguna
             </Link>
 
             <Link

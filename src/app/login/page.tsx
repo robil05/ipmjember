@@ -9,7 +9,7 @@ import { LoginClient } from "./LoginClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Masuk Portal Pimpinan & Admin",
+  title: "Masuk Akun — User & Admin",
 };
 
 export default async function LoginPage({
@@ -21,7 +21,7 @@ export default async function LoginPage({
   const sp = await searchParams;
 
   if (user && !sp.error) {
-    redirect(user.role === "ANGGOTA" ? "/profil-saya" : "/dashboard");
+    redirect(user.role === "ADMIN" ? "/admin" : "/dashboard");
   }
 
   return (

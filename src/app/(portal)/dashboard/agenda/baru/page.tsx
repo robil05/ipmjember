@@ -11,7 +11,6 @@ export const metadata = {
 export default async function BaruAgendaPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.role === "ANGGOTA") redirect("/dashboard");
 
   return (
     <AgendaEditorForm

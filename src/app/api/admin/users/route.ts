@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { agendas, articles, users } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
+import { normalizeUserRole } from "@/lib/constants";
 import { adminUserCreateSchema, getFirstZodError } from "@/lib/validation";
 
 export async function GET() {
@@ -36,6 +37,7 @@ export async function GET() {
 
     const enriched = allUsers.map((u) => ({
       ...u,
+      role: normalizeUserRole(u.role),
       articleCount: articleCounts.get(u.id) || 0,
       agendaCount: agendaCounts.get(u.id) || 0,
     }));
@@ -116,7 +118,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("POST /api/admin/users error:", error);
     return NextResponse.json(
-      { error: "Gagal mendaftarkan akun pimpinan." },
+      { error: "Gagal mendaftarkan akun pengguna." },
       { status: 500 }
     );
   }

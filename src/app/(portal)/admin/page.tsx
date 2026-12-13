@@ -78,9 +78,7 @@ export default async function AdminPage() {
     publishedOpini: allPublishedArticles.filter((a) => a.type === "OPINI")
       .length,
     publishedAgenda: allPublishedAgendas.length,
-    activeLeaders: activeUsers.filter(
-      (u) => u.isActive && (u.role === "PIMPINAN" || u.role === "ADMIN")
-    ).length,
+    activeLeaders: activeUsers.filter((u) => u.isActive).length,
   };
 
   return (

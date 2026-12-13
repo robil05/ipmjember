@@ -90,12 +90,12 @@ export function DashboardContentList({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            Dashboard Kontributor Pimpinan
+            Dashboard Kontributor
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
             Selamat bertugas, <strong className="text-ink">{userName}</strong>.
-            {userRole === "PIMPINAN"
-              ? " Setiap kiriman Berita, Opini, atau Agenda akan masuk antrean verifikasi Admin sebelum tayang di website."
+            {userRole === "USER"
+              ? " Anda dapat langsung menulis Berita, Opini, atau mengajukan Agenda. Kiriman konten akan ditinjau Admin sebelum tayang di website."
               : " Kelola tulisan dan agenda Anda di sini."}
           </p>
         </div>

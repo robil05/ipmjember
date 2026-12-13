@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
+import { normalizeUserRole } from "@/lib/constants";
 import { adminUserUpdateSchema, getFirstZodError } from "@/lib/validation";
 
 export async function PATCH(
@@ -108,7 +109,11 @@ export async function PATCH(
       .where(eq(users.id, id))
       .limit(1);
 
-    return NextResponse.json({ user: updated });
+    return NextResponse.json({
+      user: updated
+        ? { ...updated, role: normalizeUserRole(updated.role) }
+        : updated,
+    });
   } catch (error) {
     console.error("PATCH /api/admin/users/[id] error:", error);
     return NextResponse.json(

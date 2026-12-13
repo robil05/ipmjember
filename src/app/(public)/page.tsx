@@ -328,18 +328,18 @@ export default async function HomePage() {
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
                 <div>
                   <h3 className="text-sm font-bold text-ink">
-                    Portal Kontributor Pimpinan
+                    Portal Kontributor
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                    Pengurus &amp; Pimpinan IPM dapat masuk dengan akun Google
-                    untuk mengirim Berita, Opini Pelajar, dan Agenda Kegiatan
-                    yang akan ditinjau Admin sebelum tayang.
+                    Masuk langsung menggunakan akun Google Anda (tanpa perlu
+                    persetujuan Admin) untuk mengirim Berita, Opini Pelajar,
+                    dan Agenda Kegiatan.
                   </p>
                   <Link
                     href="/login"
                     className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-accent-hover hover:underline"
                   >
-                    Masuk ke Portal Pimpinan
+                    Masuk ke Portal
                     <ChevronRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>

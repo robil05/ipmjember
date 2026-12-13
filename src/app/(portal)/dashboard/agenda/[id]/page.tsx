@@ -18,7 +18,6 @@ export default async function EditAgendaPage({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.role === "ANGGOTA") redirect("/dashboard");
 
   const { id } = await params;
   const [agenda] = await db

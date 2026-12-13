@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { put } from "@vercel/blob";
 import { NextRequest, NextResponse } from "next/server";
-import { requirePimpinanOrAdmin } from "@/lib/auth";
+import { requireAuth } from "@/lib/auth";
 
 const MAX_BYTES = 3 * 1024 * 1024; // 3 MB
 
@@ -15,7 +15,7 @@ const MIME_TO_EXT: Record<string, string> = {
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await requirePimpinanOrAdmin();
+    const auth = await requireAuth();
     if (auth.error) return auth.error;
 
     const formData = await request.formData().catch(() => null);

@@ -70,7 +70,7 @@ export function Footer() {
                 </li>
                 <li>
                   <Link href="/dashboard" className="hover:text-primary">
-                    Dashboard Pimpinan
+                    Dashboard
                   </Link>
                 </li>
                 <li>

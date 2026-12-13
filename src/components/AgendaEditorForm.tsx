@@ -139,7 +139,7 @@ export function AgendaEditorForm({
 
       {!isAdmin && (
         <div className="rounded-2xl border border-amber-200 bg-accent-soft px-5 py-3.5 text-xs leading-relaxed text-ink">
-          <strong>Alur Persetujuan:</strong> Agenda yang diajukan oleh Pimpinan
+          <strong>Alur Persetujuan:</strong> Agenda yang diajukan oleh User
           akan masuk antrean verifikasi Admin PD IPM Jember sebelum tampil di
           kalender publik.
         </div>

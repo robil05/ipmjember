@@ -38,7 +38,7 @@ export function AdminUsersManager({
   // Invite form state
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
-  const [role, setRole] = useState<UserRole>("PIMPINAN");
+  const [role, setRole] = useState<UserRole>("USER");
   const [jabatan, setJabatan] = useState("");
   const [bidang, setBidang] = useState("");
   const [asalPimpinan, setAsalPimpinan] = useState("PD IPM Kabupaten Jember");
@@ -138,12 +138,12 @@ export function AdminUsersManager({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-          Kelola Pimpinan &amp; Akun Google
+          Kelola Pengguna (User &amp; Admin)
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Daftarkan email Google pimpinan terlebih dahulu agar saat masuk
-          pertama kali otomatis mendapat akses Pimpinan/Admin, atau verifikasi
-          anggota yang baru login.
+          Setiap akun Google yang masuk otomatis aktif sebagai User tanpa
+          persetujuan Admin. Anda dapat mendaftarkan akun lebih awal, mengubah
+          peran antara User dan Admin, atau menonaktifkan akun.
         </p>
       </div>
 
@@ -171,7 +171,7 @@ export function AdminUsersManager({
       >
         <h2 className="flex items-center gap-2 text-base font-extrabold text-ink">
           <UserPlus className="h-5 w-5 text-accent" />
-          Pre-Daftar / Undang Email Google Pimpinan
+          Tambah / Pre-Daftar Akun Google
         </h2>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -198,7 +198,7 @@ export function AdminUsersManager({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Nama Pimpinan"
+              placeholder="Nama Lengkap"
               className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-sm text-ink outline-none focus:border-accent"
             />
           </div>
@@ -212,9 +212,8 @@ export function AdminUsersManager({
               onChange={(e) => setRole(e.target.value as UserRole)}
               className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-sm text-ink outline-none focus:border-accent"
             >
-              <option value="PIMPINAN">Pimpinan (Kirim Konten)</option>
-              <option value="ADMIN">Admin PD IPM (Penuh)</option>
-              <option value="ANGGOTA">Anggota (Profil Saja)</option>
+              <option value="USER">User (Aktif Langsung)</option>
+              <option value="ADMIN">Admin (Akses Penuh)</option>
             </select>
           </div>
 
@@ -283,7 +282,7 @@ export function AdminUsersManager({
             ) : (
               <UserPlus className="h-4 w-4" />
             )}
-            Daftarkan Akun Pimpinan
+            Daftarkan Akun
           </button>
         </div>
       </form>
@@ -336,8 +335,7 @@ export function AdminUsersManager({
                 aria-label={`Ubah peran ${u.name}`}
                 className="rounded-xl border border-line-strong bg-canvas px-3 py-1.5 text-xs font-semibold text-ink outline-none focus:border-accent"
               >
-                <option value="ANGGOTA">ANGGOTA</option>
-                <option value="PIMPINAN">PIMPINAN</option>
+                <option value="USER">USER</option>
                 <option value="ADMIN">ADMIN</option>
               </select>
 

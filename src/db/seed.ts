@@ -1,4 +1,5 @@
 import "./load-env";
+import { ne } from "drizzle-orm";
 import { db } from "./index";
 import { agendas, articles, orgProfile, users } from "./schema";
 
@@ -68,7 +69,7 @@ async function seed() {
       email: "sekretaris@ipmjember.or.id",
       name: "Nabila Zahra Putri",
       image: null,
-      role: "PIMPINAN" as const,
+      role: "USER" as const,
       jabatan: "Sekretaris Umum",
       bidang: "Pimpinan Harian",
       asalPimpinan: "PD IPM Kabupaten Jember",
@@ -86,7 +87,7 @@ async function seed() {
       email: "pip@ipmjember.or.id",
       name: "Muhammad Rafi Pratama",
       image: null,
-      role: "PIMPINAN" as const,
+      role: "USER" as const,
       jabatan: "Ketua Bidang PIP",
       bidang: "Bidang Pengkajian Ilmu Pengetahuan (PIP)",
       asalPimpinan: "PD IPM Kabupaten Jember",
@@ -104,7 +105,7 @@ async function seed() {
       email: "perkaderan@ipmjember.or.id",
       name: "Siti Aisyah Rahmawati",
       image: null,
-      role: "PIMPINAN" as const,
+      role: "USER" as const,
       jabatan: "Ketua Bidang Perkaderan",
       bidang: "Bidang Perkaderan",
       asalPimpinan: "PD IPM Kabupaten Jember",
@@ -122,7 +123,7 @@ async function seed() {
       email: "kader@ipmjember.or.id",
       name: "Dimas Arya Saputra",
       image: null,
-      role: "ANGGOTA" as const,
+      role: "USER" as const,
       jabatan: "Anggota Kader",
       bidang: "Bidang Kajian Dakwah Islam (KDI)",
       asalPimpinan: "PC IPM Sumbersari",
@@ -140,6 +141,8 @@ async function seed() {
   for (const u of seedUsers) {
     await db.insert(users).values(u).onConflictDoNothing();
   }
+
+  await db.update(users).set({ role: "USER" }).where(ne(users.role, "ADMIN"));
 
   const seedArticles = [
     {

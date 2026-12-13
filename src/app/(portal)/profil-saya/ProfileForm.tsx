@@ -2,7 +2,6 @@
 
 import {
   CheckCircle2,
-  Clock,
   ExternalLink,
   Loader2,
   Save,
@@ -111,24 +110,6 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
           <ExternalLink className="h-3.5 w-3.5" />
         </Link>
       </div>
-
-      {user.role === "ANGGOTA" && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-accent-soft p-5 text-sm text-ink">
-          <Clock className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-          <div>
-            <p className="font-bold">
-              Akun Menunggu Verifikasi Hak Akses Pimpinan
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-              Saat ini akun Google Anda terdaftar sebagai{" "}
-              <strong className="text-ink">Anggota / Kader</strong>. Lengkapi biodata di bawah ini,
-              lalu hubungi Admin PD IPM Jember untuk mengaktifkan peran{" "}
-              <strong className="text-ink">Pimpinan</strong> agar dapat menulis berita, opini, dan
-              mengajukan agenda.
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* Header Card */}
       <div className="rounded-3xl border border-line bg-white p-6">
@@ -311,7 +292,7 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
               label="Foto Profil (URL atau Unggah Foto)"
               value={image}
               onChange={setImage}
-              allowUpload={user.role !== "ANGGOTA"}
+              allowUpload={true}
               showPresets={false}
             />
           </div>

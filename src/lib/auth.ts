@@ -6,6 +6,7 @@ import GoogleProvider from "next-auth/providers/google";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { users, type UserRecord } from "@/db/schema";
+import { normalizeUserRole, type UserRole } from "@/lib/constants";
 
 export function isGoogleAuthConfigured(): boolean {
   return Boolean(
@@ -72,7 +73,7 @@ if (isDevLoginEnabled()) {
           email: existing.email,
           name: existing.name,
           image: existing.image,
-          role: existing.role,
+          role: normalizeUserRole(existing.role),
           jabatan: existing.jabatan,
           bidang: existing.bidang,
           isActive: existing.isActive,
@@ -112,11 +113,9 @@ export const authOptions: NextAuthOptions = {
           return "/login?error=AccountDisabled";
         }
 
-        if (account?.provider === "google") {
-          const nextRole =
-            adminEmails.has(email) && existing.role !== "ADMIN"
-              ? "ADMIN"
-              : existing.role;
+        const normalized = normalizeUserRole(existing.role);
+        const nextRole: UserRole = adminEmails.has(email) ? "ADMIN" : normalized;
+        if (account?.provider === "google" || existing.role !== nextRole) {
           await db
             .update(users)
             .set({
@@ -130,14 +129,14 @@ export const authOptions: NextAuthOptions = {
         return true;
       }
 
-      const initialRole = adminEmails.has(email) ? "ADMIN" : "ANGGOTA";
+      const initialRole: UserRole = adminEmails.has(email) ? "ADMIN" : "USER";
       await db.insert(users).values({
         id: `usr-${crypto.randomUUID()}`,
         email,
         name: user.name?.trim() || email.split("@")[0],
         image: user.image || null,
         role: initialRole,
-        jabatan: initialRole === "ADMIN" ? "Admin PD IPM Jember" : "Anggota",
+        jabatan: initialRole === "ADMIN" ? "Admin PD IPM Jember" : null,
         bidang: null,
         asalPimpinan: "PD IPM Kabupaten Jember",
         bio: null,
@@ -168,7 +167,7 @@ export const authOptions: NextAuthOptions = {
         token.email = dbUser.email;
         token.name = dbUser.name;
         token.picture = dbUser.image;
-        token.role = dbUser.role;
+        token.role = normalizeUserRole(dbUser.role);
         token.jabatan = dbUser.jabatan;
         token.bidang = dbUser.bidang;
         token.isActive = dbUser.isActive;
@@ -185,7 +184,7 @@ export const authOptions: NextAuthOptions = {
         session.user.image =
           (typeof token.picture === "string" ? token.picture : null) ??
           session.user.image;
-        session.user.role = token.role || "ANGGOTA";
+        session.user.role = normalizeUserRole(token.role);
         session.user.jabatan = token.jabatan ?? null;
         session.user.bidang = token.bidang ?? null;
         session.user.isActive = token.isActive ?? true;
@@ -206,7 +205,10 @@ export async function getCurrentUser(): Promise<UserRecord | null> {
     .limit(1);
 
   if (!user || !user.isActive) return null;
-  return user;
+  return {
+    ...user,
+    role: normalizeUserRole(user.role),
+  };
 }
 
 type GuardResult =
@@ -224,25 +226,6 @@ export async function requireAuth(): Promise<GuardResult> {
     };
   }
   return { user };
-}
-
-export async function requirePimpinanOrAdmin(): Promise<GuardResult> {
-  const auth = await requireAuth();
-  if (auth.error) return auth;
-
-  if (auth.user.role !== "PIMPINAN" && auth.user.role !== "ADMIN") {
-    return {
-      error: NextResponse.json(
-        {
-          error:
-            "Akses ditolak. Akun Anda berstatus Anggota dan belum diverifikasi sebagai Pimpinan oleh Admin.",
-        },
-        { status: 403 }
-      ),
-    };
-  }
-
-  return auth;
 }
 
 export async function requireAdmin(): Promise<GuardResult> {

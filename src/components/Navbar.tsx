@@ -16,6 +16,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { RoleBadge } from "@/components/RoleBadge";
+import { normalizeUserRole } from "@/lib/constants";
 import { getInitials } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -98,11 +99,9 @@ export function Navbar() {
                     {session.user.name}
                   </span>
                   <span className="block text-[10px] font-semibold text-accent">
-                    {session.user.role === "ADMIN"
-                      ? "Admin PD IPM"
-                      : session.user.role === "PIMPINAN"
-                        ? "Pimpinan IPM"
-                        : "Anggota"}
+                    {normalizeUserRole(session.user.role) === "ADMIN"
+                      ? "Admin"
+                      : "User"}
                   </span>
                 </div>
                 <ChevronDown className="h-4 w-4 text-ink-muted" />
@@ -138,10 +137,10 @@ export function Navbar() {
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink hover:bg-accent-soft"
                     >
                       <LayoutDashboard className="h-4 w-4 text-accent" />
-                      Dashboard Pimpinan
+                      Dashboard
                     </Link>
 
-                    {session.user.role === "ADMIN" && (
+                    {normalizeUserRole(session.user.role) === "ADMIN" && (
                       <Link
                         href="/admin"
                         onClick={() => setMenuOpen(false)}
@@ -173,8 +172,7 @@ export function Navbar() {
               className="inline-flex items-center gap-2 rounded-xl bg-dark px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-dark-hover"
             >
               <LogIn className="h-4 w-4 text-primary" />
-              <span className="hidden sm:inline">Masuk Pimpinan</span>
-              <span className="sm:hidden">Masuk</span>
+              <span>Masuk</span>
             </Link>
           )}
 

@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { agendas, users } from "@/db/schema";
-import { requireAdmin, requireAuth, requirePimpinanOrAdmin } from "@/lib/auth";
+import { requireAdmin, requireAuth } from "@/lib/auth";
 import { generateUniqueSlug } from "@/lib/utils";
 import { agendaCreateSchema, getFirstZodError } from "@/lib/validation";
 
@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await requirePimpinanOrAdmin();
+    const auth = await requireAuth();
     if (auth.error) return auth.error;
 
     const body = await request.json().catch(() => null);

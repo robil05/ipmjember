@@ -1,6 +1,10 @@
 export type ContentStatus = "DRAFT" | "PENDING" | "PUBLISHED" | "REJECTED";
-export type UserRole = "ADMIN" | "PIMPINAN" | "ANGGOTA";
+export type UserRole = "ADMIN" | "USER";
 export type ArticleType = "BERITA" | "OPINI";
+
+export function normalizeUserRole(role?: string | null): UserRole {
+  return role === "ADMIN" ? "ADMIN" : "USER";
+}
 
 export const BIDANG_OPTIONS = [
   "Pimpinan Harian",
@@ -123,16 +127,12 @@ export const ROLE_META: Record<
   { label: string; badgeClass: string }
 > = {
   ADMIN: {
-    label: "Admin PD IPM",
+    label: "Admin",
     badgeClass: "bg-dark text-primary border-dark",
   },
-  PIMPINAN: {
-    label: "Pimpinan IPM",
+  USER: {
+    label: "User",
     badgeClass: "bg-primary text-ink border-primary",
-  },
-  ANGGOTA: {
-    label: "Anggota / Kader",
-    badgeClass: "bg-accent-soft text-accent-hover border-amber-200",
   },
 };
 

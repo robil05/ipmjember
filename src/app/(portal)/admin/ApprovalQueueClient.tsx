@@ -136,7 +136,7 @@ export function ApprovalQueueClient({
       setFeedback(
         action === "APPROVE"
           ? "Konten disetujui dan langsung tayang di website publik."
-          : "Konten dikembalikan ke pimpinan dengan catatan revisi."
+          : "Konten dikembalikan ke user dengan catatan revisi."
       );
       setSelected(null);
       setReviewNote("");
@@ -156,8 +156,8 @@ export function ApprovalQueueClient({
             Panel Admin &amp; Antrean Persetujuan
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Tinjau kiriman Berita, Opini Pelajar, dan Agenda dari Pimpinan
-            sebelum ditayangkan ke publik.
+            Tinjau kiriman Berita, Opini Pelajar, dan Agenda dari User sebelum
+            ditayangkan ke publik.
           </p>
         </div>
 
@@ -167,7 +167,7 @@ export function ApprovalQueueClient({
             className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-primary hover:bg-accent-soft"
           >
             <Users className="h-4 w-4 text-accent" />
-            Kelola Pimpinan
+            Kelola Pengguna
           </Link>
           <Link
             href="/admin/konten"
@@ -208,7 +208,7 @@ export function ApprovalQueueClient({
         </div>
         <div className="col-span-2 rounded-2xl border border-line bg-white p-4 lg:col-span-1">
           <p className="text-xs font-semibold text-ink-muted">
-            Pimpinan Aktif
+            Pengguna Aktif
           </p>
           <p className="mt-1 text-2xl font-extrabold text-accent">
             {metrics.activeLeaders}

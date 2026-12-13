@@ -14,16 +14,17 @@ Portal web resmi **Pimpinan Daerah Ikatan Pelajar Muhammadiyah (PD IPM) Kabupate
    - **Agenda Kegiatan** (`/agenda` & `/agenda/[slug]`): Tab *Akan Datang*, *Selesai*, dan *Semua Agenda* lengkap dengan lokasi, narahubung, dan tautan pendaftaran.
    - **Profil Penulis / Pimpinan** (`/penulis/[id]`): Biodata pimpinan dan daftar karya tulisan yang telah tayang.
 
-2. **Login Akun Google & Manajemen Peran**
-   - Masuk menggunakan akun **Google** untuk **Admin**, **Pimpinan**, maupun **Anggota/Kader**.
-   - **Pre-Daftar Pimpinan**: Admin dapat mendaftarkan email Google pimpinan terlebih dahulu di Panel Admin sehingga saat pimpinan login pertama kali langsung mendapatkan peran `PIMPINAN` / `ADMIN`.
+2. **Login Akun Google & Manajemen Peran (User & Admin)**
+   - Sistem login disederhanakan menjadi 2 peran: **User** (`USER`) dan **Admin** (`ADMIN`).
+   - Setiap akun Google yang baru masuk otomatis aktif sebagai **User** tanpa perlu menunggu persetujuan Admin, dan dapat langsung menulis berita/opini serta mengajukan agenda.
+   - **Kelola Pengguna**: Admin dapat mendaftarkan akun lebih awal atau mengubah peran antara `USER` dan `ADMIN` melalui `/admin/pengguna`.
    - **Profil Saya** (`/profil-saya`): Setiap akun yang masuk dapat mengelola nama, jabatan, bidang, asal pimpinan, bio, WhatsApp, Instagram, dan foto profil.
 
-3. **Alur Persetujuan Admin (Approval Workflow)**
-   - Akun **Pimpinan** dapat menulis **Berita**, **Opini Pelajar**, dan mengajukan **Agenda Kegiatan** melalui `/dashboard`.
-   - Pimpinan hanya dapat menyimpan sebagai **Draft** (`DRAFT`) atau **Mengajukan ke Admin** (`PENDING`) — sistem di server menolak segala upaya publikasi langsung oleh non-Admin.
+3. **Alur Persetujuan Konten (Approval Workflow)**
+   - Akun **User** dapat langsung menulis **Berita**, **Opini Pelajar**, dan mengajukan **Agenda Kegiatan** melalui `/dashboard`.
+   - User hanya dapat menyimpan sebagai **Draft** (`DRAFT`) atau **Mengajukan ke Admin** (`PENDING`) — sistem di server menolak segala upaya publikasi langsung oleh non-Admin.
    - **Admin** meninjau antrean di `/admin` dengan modal pratinjau penuh, lalu memilih **Setujui & Tayangkan** (`PUBLISHED`) atau **Minta Revisi** (`REJECTED`) disertai catatan perbaikan.
-   - Jika suatu tulisan yang sudah tayang diedit ulang oleh Pimpinan, statusnya otomatis kembali menjadi `PENDING` untuk verifikasi ulang Admin.
+   - Jika suatu tulisan yang sudah tayang diedit ulang oleh User, statusnya otomatis kembali menjadi `PENDING` untuk verifikasi ulang Admin.
 
 ---
 
@@ -78,12 +79,10 @@ Agar tombol **"Masuk dengan Akun Google"** aktif secara penuh:
 
 ## Akun Uji Coba Lokal (Dev Login)
 
-Selama `ENABLE_DEV_LOGIN="true"` di `.env.local`, halaman `/login` menyediakan akses cepat pengujian lokal untuk keempat akun bawaan hasil seed:
+Selama `ENABLE_DEV_LOGIN="true"` di `.env.local`, halaman `/login` menyediakan akses cepat pengujian lokal untuk dua peran (`ADMIN` & `USER`):
 
-- **Admin PD IPM (Ketua Umum)**: `admin@ipmjember.or.id`
-- **Pimpinan Bidang PIP**: `pip@ipmjember.or.id`
-- **Pimpinan Bidang Perkaderan**: `perkaderan@ipmjember.or.id`
-- **Anggota / Kader**: `kader@ipmjember.or.id`
+- **Admin PD IPM**: `admin@ipmjember.or.id`
+- **User**: `pip@ipmjember.or.id`
 
 > **Penting untuk Produksi:** Pastikan `ENABLE_DEV_LOGIN="false"` (atau hapus variabelnya) saat website di-deploy ke server publik/Vercel agar login hanya menggunakan Google OAuth.
 

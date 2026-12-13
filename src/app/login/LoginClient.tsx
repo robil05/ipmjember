@@ -17,27 +17,15 @@ interface LoginClientProps {
 const DEMO_ACCOUNTS = [
   {
     email: "admin@ipmjember.or.id",
-    label: "Admin PD IPM (Ketua Umum)",
-    detail: "Setujui/tolak konten, kelola akun Google pimpinan & profil organisasi",
+    label: "Admin PD IPM",
+    detail: "Kelola persetujuan konten, pengguna (User & Admin), dan profil organisasi",
     badge: "ADMIN",
   },
   {
     email: "pip@ipmjember.or.id",
-    label: "Pimpinan Bidang PIP",
-    detail: "Tulis Berita & Opini Pelajar, ajukan ke antrean persetujuan Admin",
-    badge: "PIMPINAN",
-  },
-  {
-    email: "perkaderan@ipmjember.or.id",
-    label: "Pimpinan Bidang Perkaderan",
-    detail: "Kelola agenda Taruna Melati & berita perkaderan",
-    badge: "PIMPINAN",
-  },
-  {
-    email: "kader@ipmjember.or.id",
-    label: "Anggota / Kader PC Sumbersari",
-    detail: "Status menunggu verifikasi pimpinan; dapat mengedit profil sendiri",
-    badge: "ANGGOTA",
+    label: "User",
+    detail: "Masuk langsung ke Dashboard tanpa persetujuan Admin untuk menulis Berita, Opini & Agenda",
+    badge: "USER",
   },
 ];
 
@@ -90,12 +78,7 @@ export function LoginClient({
         setLoadingTarget(null);
         return;
       }
-      const nextRoute =
-        roleBadge === "ADMIN"
-          ? "/admin"
-          : roleBadge === "ANGGOTA"
-            ? "/profil-saya"
-            : callbackUrl;
+      const nextRoute = roleBadge === "ADMIN" ? "/admin" : callbackUrl;
       router.push(nextRoute);
       router.refresh();
     } catch {
@@ -121,16 +104,16 @@ export function LoginClient({
         <div className="rounded-3xl border border-line border-t-4 border-t-primary bg-white p-7 shadow-xl shadow-zinc-900/5 sm:p-9">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-primary-soft px-3 py-1 text-xs font-bold text-accent-hover">
             <Shield className="h-3.5 w-3.5 text-accent" />
-            Portal Pimpinan &amp; Admin
+            Login User &amp; Admin
           </span>
 
           <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
             Masuk dengan Akun Google
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            Gunakan akun Google resmi atau akun yang telah didaftarkan oleh
-            Admin PD IPM Kabupaten Jember untuk mengelola profil, mengirim
-            berita/opini, dan mengajukan agenda kegiatan.
+            Masuk langsung dengan akun Google Anda sebagai User tanpa perlu
+            persetujuan Admin untuk mengelola profil, menulis berita/opini, dan
+            mengajukan agenda — atau masuk sebagai Admin.
           </p>
 
           {localError && (
@@ -200,8 +183,8 @@ export function LoginClient({
                 </span>
               </div>
               <p className="mt-1.5 text-xs text-ink-muted">
-                Pilih akun simulasi untuk menguji alur pengiriman konten
-                Pimpinan hingga persetujuan Admin secara instan.
+                Pilih akun simulasi untuk menguji peran User dan Admin secara
+                instan.
               </p>
 
               <div className="mt-4 space-y-2.5">
@@ -222,9 +205,7 @@ export function LoginClient({
                           className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                             acc.badge === "ADMIN"
                               ? "bg-dark text-primary"
-                              : acc.badge === "PIMPINAN"
-                                ? "bg-primary text-ink"
-                                : "border border-amber-200 bg-accent-soft text-accent-hover"
+                              : "bg-primary text-ink"
                           }`}
                         >
                           {acc.badge}
