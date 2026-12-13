@@ -276,7 +276,7 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
 
           <div className="sm:col-span-2">
             <label className="mb-1.5 block text-sm font-semibold text-ink">
-              Bio Singkat Kader / Pimpinan
+              Bio Singkat
             </label>
             <textarea
               rows={4}

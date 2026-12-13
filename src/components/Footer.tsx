@@ -55,7 +55,7 @@ export function Footer() {
 
             <div>
               <h3 className="text-xs font-bold tracking-wider text-primary uppercase">
-                Portal Kader
+                Portal Akun
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-zinc-300">
                 <li>

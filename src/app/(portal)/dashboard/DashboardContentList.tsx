@@ -90,7 +90,7 @@ export function DashboardContentList({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            Dashboard Kontributor
+            {userRole === "ADMIN" ? "Dashboard Admin" : "Dashboard User"}
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
             Selamat bertugas, <strong className="text-ink">{userName}</strong>.
