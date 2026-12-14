@@ -1,7 +1,15 @@
 import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { ensureDocumentsTable } from "@/db/documents";
+import { ensureMediaAssetsTable } from "@/db/media";
+import {
+  agendas,
+  articles,
+  documents,
+  mediaAssets,
+  users,
+} from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { normalizeBidangName, normalizeUserRole } from "@/lib/constants";
 import { adminUserUpdateSchema, getFirstZodError } from "@/lib/validation";
@@ -122,6 +130,101 @@ export async function PATCH(
     console.error("PATCH /api/admin/users/[id] error:", error);
     return NextResponse.json(
       { error: "Gagal memperbarui data pengguna." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  _request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
+    const { id } = await context.params;
+
+    if (id === auth.user.id) {
+      return NextResponse.json(
+        { error: "Tidak dapat menghapus akun Admin Anda sendiri yang sedang login." },
+        { status: 400 }
+      );
+    }
+
+    const [existing] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Akun pengguna tidak ditemukan." },
+        { status: 404 }
+      );
+    }
+
+    if (normalizeUserRole(existing.role) === "ADMIN" && existing.isActive) {
+      const activeAdmins = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.role, "ADMIN"), eq(users.isActive, true)));
+
+      if (activeAdmins.length <= 1) {
+        return NextResponse.json(
+          { error: "Minimal harus ada satu Admin aktif di sistem." },
+          { status: 400 }
+        );
+      }
+    }
+
+    const now = new Date();
+    const transferredArticles = await db
+      .update(articles)
+      .set({ authorId: auth.user.id, updatedAt: now })
+      .where(eq(articles.authorId, id))
+      .returning({ id: articles.id });
+
+    await db
+      .update(articles)
+      .set({ reviewedById: null })
+      .where(eq(articles.reviewedById, id));
+
+    const transferredAgendas = await db
+      .update(agendas)
+      .set({ authorId: auth.user.id, updatedAt: now })
+      .where(eq(agendas.authorId, id))
+      .returning({ id: agendas.id });
+
+    await db
+      .update(agendas)
+      .set({ reviewedById: null })
+      .where(eq(agendas.reviewedById, id));
+
+    await ensureDocumentsTable();
+    await db
+      .update(documents)
+      .set({ uploadedById: null })
+      .where(eq(documents.uploadedById, id));
+
+    await ensureMediaAssetsTable();
+    await db
+      .update(mediaAssets)
+      .set({ uploadedById: null })
+      .where(eq(mediaAssets.uploadedById, id));
+
+    await db.delete(users).where(eq(users.id, id));
+
+    return NextResponse.json({
+      deleted: true,
+      transferredArticles: transferredArticles.length,
+      transferredAgendas: transferredAgendas.length,
+    });
+  } catch (error) {
+    console.error("DELETE /api/admin/users/[id] error:", error);
+    return NextResponse.json(
+      { error: "Gagal menghapus akun pengguna." },
       { status: 500 }
     );
   }

@@ -1,14 +1,17 @@
 "use client";
 
 import {
+  AlertTriangle,
   CheckCircle2,
   Loader2,
   Search,
   ShieldAlert,
+  Trash2,
   UserPlus,
+  X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RoleBadge } from "@/components/RoleBadge";
 import type { UserRecord } from "@/db/schema";
 import {
@@ -53,6 +56,27 @@ export function AdminUsersManager({
   const [asalPimpinan, setAsalPimpinan] = useState("PD IPM Kabupaten Jember");
   const [showInLeadership, setShowInLeadership] = useState(true);
   const [creating, setCreating] = useState(false);
+
+  // Delete confirmation modal state
+  const [deleteTarget, setDeleteTarget] = useState<EnrichedUser | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!deleteTarget) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && !deleting) {
+        setDeleteTarget(null);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [deleteTarget, deleting]);
 
   function showFeedback(next: { type: "success" | "error"; text: string }) {
     setFeedback(next);
@@ -151,6 +175,63 @@ export function AdminUsersManager({
       });
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function confirmDeleteUser() {
+    if (!deleteTarget || deleting) return;
+    const target = deleteTarget;
+    setDeleting(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/admin/users/${target.id}`, {
+        method: "DELETE",
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        setDeleteTarget(null);
+        showFeedback({
+          type: "error",
+          text: json?.error || "Gagal menghapus akun pengguna.",
+        });
+      } else {
+        const movedArticles = Number(json?.transferredArticles || 0);
+        const movedAgendas = Number(json?.transferredAgendas || 0);
+        setUsersList((prev) =>
+          prev
+            .filter((u) => u.id !== target.id)
+            .map((u) =>
+              u.id === currentUserId
+                ? {
+                    ...u,
+                    articleCount: u.articleCount + movedArticles,
+                    agendaCount: u.agendaCount + movedAgendas,
+                  }
+                : u
+            )
+        );
+        setDeleteTarget(null);
+        const movedParts: string[] = [];
+        if (movedArticles > 0) movedParts.push(`${movedArticles} tulisan`);
+        if (movedAgendas > 0) movedParts.push(`${movedAgendas} agenda`);
+        const transferNote =
+          movedParts.length > 0
+            ? ` Kepemilikan ${movedParts.join(" dan ")} telah dipindahkan ke akun Admin Anda.`
+            : "";
+        showFeedback({
+          type: "success",
+          text: `Akun ${target.name} (${target.email}) berhasil dihapus permanen.${transferNote}`,
+        });
+        router.refresh();
+      }
+    } catch {
+      setDeleteTarget(null);
+      showFeedback({
+        type: "error",
+        text: "Terjadi kesalahan jaringan saat menghapus akun pengguna.",
+      });
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -444,18 +525,31 @@ export function AdminUsersManager({
                 </label>
 
                 {u.id !== currentUserId && (
-                  <button
-                    type="button"
-                    disabled={busyId === u.id}
-                    onClick={() => updateUser(u.id, { isActive: !u.isActive })}
-                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
-                      u.isActive
-                        ? "border-red-200 bg-white text-red-600 hover:bg-red-50"
-                        : "border-primary bg-primary text-ink hover:bg-primary-hover"
-                    }`}
-                  >
-                    {u.isActive ? "Nonaktifkan" : "Aktifkan"}
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      disabled={busyId === u.id || deleting}
+                      onClick={() => updateUser(u.id, { isActive: !u.isActive })}
+                      className={`rounded-xl border px-3 py-2 text-xs font-bold transition disabled:opacity-50 ${
+                        u.isActive
+                          ? "border-line-strong bg-white text-ink hover:bg-canvas"
+                          : "border-primary bg-primary text-ink hover:bg-primary-hover"
+                      }`}
+                    >
+                      {u.isActive ? "Nonaktifkan" : "Aktifkan"}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={busyId === u.id || deleting}
+                      onClick={() => setDeleteTarget(u)}
+                      aria-label={`Hapus akun ${u.name}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-white px-3 py-2 text-xs font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Hapus
+                    </button>
+                  </>
                 )}
               </div>
             </div>
@@ -466,6 +560,93 @@ export function AdminUsersManager({
           </div>
         )}
       </div>
+
+      {/* Delete User Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Konfirmasi Hapus Pengguna"
+          onClick={() => {
+            if (!deleting) setDeleteTarget(null);
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-extrabold text-ink">
+                  Hapus Akun Permanen?
+                </h3>
+              </div>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                aria-label="Tutup dialog"
+                className="rounded-xl p-1 text-ink-muted hover:bg-canvas hover:text-ink disabled:opacity-50"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-line bg-canvas px-4 py-3">
+              <p className="break-words text-sm font-bold text-ink">
+                {deleteTarget.name}
+              </p>
+              <p className="mt-0.5 break-all text-xs text-ink-muted">
+                {deleteTarget.email}
+              </p>
+            </div>
+
+            {(deleteTarget.articleCount > 0 ||
+              deleteTarget.agendaCount > 0) && (
+              <div className="mt-3 rounded-2xl border border-amber-200 bg-accent-soft px-4 py-3 text-xs leading-relaxed text-ink">
+                Akun ini memiliki{" "}
+                <strong>{deleteTarget.articleCount} tulisan</strong> dan{" "}
+                <strong>{deleteTarget.agendaCount} agenda</strong>. Seluruh
+                konten tersebut akan dipindahkan kepemilikannya ke akun Admin
+                Anda agar tidak ikut terhapus.
+              </div>
+            )}
+
+            <p className="mt-3 text-xs leading-relaxed text-red-700">
+              Peringatan: Akun yang dihapus tidak dapat dipulihkan kembali dan
+              aksi ini bersifat permanen.
+            </p>
+
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-bold text-ink hover:bg-canvas disabled:opacity-50 sm:w-auto"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={confirmDeleteUser}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-60 sm:w-auto"
+              >
+                {deleting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="h-3.5 w-3.5" />
+                )}
+                {deleting ? "Menghapus..." : "Ya, Hapus Permanen"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
