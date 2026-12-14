@@ -25,6 +25,7 @@ const NAV_LINKS = [
   { href: "/berita", label: "Berita" },
   { href: "/opini", label: "Opini Pelajar" },
   { href: "/agenda", label: "Agenda" },
+  { href: "/unduhan", label: "Unduhan" },
 ];
 
 export function Navbar() {

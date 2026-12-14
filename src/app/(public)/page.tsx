@@ -104,7 +104,10 @@ export default async function HomePage() {
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-primary-soft px-3.5 py-1.5 text-xs font-bold tracking-wide text-accent-hover">
                 <Sparkles className="h-3.5 w-3.5 text-accent" />
-                {profile?.periode || "PD IPM Kabupaten Jember"}
+                {(profile?.periode || "Periode Musyda XXIV (2026–2028)").replace(
+                  /2024\s*[–-]\s*2026/,
+                  "2026–2028"
+                )}
               </div>
 
               <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl sm:leading-[1.12]">

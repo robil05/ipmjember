@@ -1,17 +1,35 @@
 import { and, desc, eq, like, or } from "drizzle-orm";
+import type { Metadata } from "next";
 import { Feather, Search } from "lucide-react";
 import Link from "next/link";
 import { ArticleCard } from "@/components/ArticleCard";
 import { db } from "@/db";
 import { articles, users } from "@/db/schema";
 import { OPINI_CATEGORIES } from "@/lib/constants";
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Opini Pelajar",
   description:
     "Mimbar pena pelajar PD IPM Kabupaten Jember: esai pendidikan, dakwah, literasi, dan gagasan pelajar berkemajuan.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "/opini",
+    title: "Opini Pelajar | PD IPM Kabupaten Jember",
+    description:
+      "Mimbar pena pelajar PD IPM Kabupaten Jember: esai pendidikan, dakwah, literasi, dan gagasan pelajar berkemajuan.",
+    images: [{ url: DEFAULT_OG_IMAGE, alt: "Opini Pelajar PD IPM Jember" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Opini Pelajar | PD IPM Kabupaten Jember",
+    description:
+      "Mimbar pena pelajar PD IPM Kabupaten Jember: esai pendidikan, dakwah, literasi, dan gagasan pelajar berkemajuan.",
+    images: [DEFAULT_OG_IMAGE],
+  },
 };
 
 export default async function OpiniListPage({

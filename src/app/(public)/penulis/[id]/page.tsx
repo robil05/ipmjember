@@ -1,5 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { ArrowLeft, AtSign, Building2, Layers, PenLine } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleCard } from "@/components/ArticleCard";
@@ -7,9 +8,68 @@ import { RoleBadge } from "@/components/RoleBadge";
 import { db } from "@/db";
 import { articles, users } from "@/db/schema";
 import { normalizeBidangName } from "@/lib/constants";
+import { resolveOgImage } from "@/lib/site";
 import { getInitials } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const [author] = await db
+    .select({
+      name: users.name,
+      jabatan: users.jabatan,
+      bidang: users.bidang,
+      bio: users.bio,
+      image: users.image,
+    })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+
+  if (!author) {
+    return { title: "Penulis Tidak Ditemukan" };
+  }
+
+  const normalizedBidang = normalizeBidangName(author.bidang);
+  const title = author.jabatan
+    ? `${author.name} — ${author.jabatan}`
+    : author.name;
+  const fallbackDesc = [
+    `Profil ${author.name}`,
+    author.jabatan,
+    normalizedBidang,
+    "PD IPM Kabupaten Jember.",
+  ]
+    .filter(Boolean)
+    .join(" — ");
+  const description =
+    author.bio?.replace(/\s+/g, " ").trim().slice(0, 160) || fallbackDesc;
+  const ogImage = resolveOgImage(author.image);
+
+  return {
+    title,
+    description,
+    openGraph: {
+      type: "profile",
+      locale: "id_ID",
+      url: `/penulis/${id}`,
+      title,
+      description,
+      images: [{ url: ogImage, alt: author.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 export default async function AuthorProfilePage({
   params,

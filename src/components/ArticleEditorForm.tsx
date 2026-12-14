@@ -340,6 +340,8 @@ export function ArticleEditorForm({
               label="Gambar Sampul"
               value={coverImage}
               onChange={setCoverImage}
+              variant="cover"
+              defaultAspect="16:9"
             />
           </div>
         </div>

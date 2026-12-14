@@ -331,6 +331,7 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
               onChange={setImage}
               allowUpload={true}
               showPresets={false}
+              variant="avatar"
             />
           </div>
         </div>

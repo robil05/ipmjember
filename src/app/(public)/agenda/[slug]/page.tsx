@@ -15,6 +15,7 @@ import { RichContent } from "@/components/RichContent";
 import { ShareButton } from "@/components/ShareButton";
 import { db } from "@/db";
 import { agendas, users } from "@/db/schema";
+import { resolveOgImage } from "@/lib/site";
 import { formatDateID, formatDayMonthParts, isPastAgendaDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -26,15 +27,42 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const [agenda] = await db
-    .select({ title: agendas.title, description: agendas.description })
+    .select({
+      title: agendas.title,
+      description: agendas.description,
+      coverImage: agendas.coverImage,
+      location: agendas.location,
+      updatedAt: agendas.updatedAt,
+    })
     .from(agendas)
     .where(and(eq(agendas.slug, slug), eq(agendas.status, "PUBLISHED")))
     .limit(1);
 
   if (!agenda) return { title: "Agenda Tidak Ditemukan" };
+
+  const cleanDesc =
+    agenda.description.replace(/\s+/g, " ").trim().slice(0, 155) ||
+    `Agenda kegiatan ${agenda.title} di ${agenda.location}`;
+  const ogImage = resolveOgImage(agenda.coverImage);
+
   return {
     title: agenda.title,
-    description: agenda.description.slice(0, 155),
+    description: cleanDesc,
+    openGraph: {
+      type: "article",
+      locale: "id_ID",
+      url: `/agenda/${slug}`,
+      title: agenda.title,
+      description: cleanDesc,
+      modifiedTime: agenda.updatedAt?.toISOString(),
+      images: [{ url: ogImage, alt: agenda.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: agenda.title,
+      description: cleanDesc,
+      images: [ogImage],
+    },
   };
 }
 

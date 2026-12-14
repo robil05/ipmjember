@@ -1,13 +1,18 @@
 import crypto from "node:crypto";
-import fs from "node:fs/promises";
-import path from "node:path";
 import { put } from "@vercel/blob";
 import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import {
+  detectImageMime,
+  ensureMediaAssetsTable,
+  type AllowedImageMime,
+} from "@/db/media";
+import { mediaAssets } from "@/db/schema";
 import { requireAuth } from "@/lib/auth";
 
 const MAX_BYTES = 3 * 1024 * 1024; // 3 MB
 
-const MIME_TO_EXT: Record<string, string> = {
+const MIME_TO_EXT: Record<AllowedImageMime, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
@@ -34,8 +39,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const ext = MIME_TO_EXT[file.type];
-    if (!ext) {
+    if (file.type && !(file.type in MIME_TO_EXT)) {
       return NextResponse.json(
         { error: "Format gambar hanya mendukung JPG, PNG, atau WebP." },
         { status: 400 }
@@ -51,34 +55,44 @@ export async function POST(request: NextRequest) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const filename = `${crypto.randomUUID()}.${ext}`;
+
+    if (buffer.length === 0 || buffer.length > MAX_BYTES) {
+      return NextResponse.json(
+        { error: "Ukuran gambar maksimal 3 MB." },
+        { status: 400 }
+      );
+    }
+
+    const detectedMime = detectImageMime(buffer);
+    if (!detectedMime) {
+      return NextResponse.json(
+        { error: "Isi file tidak valid sebagai gambar JPG, PNG, atau WebP." },
+        { status: 400 }
+      );
+    }
+
+    const id = crypto.randomUUID();
+    const ext = MIME_TO_EXT[detectedMime];
 
     if (process.env.BLOB_READ_WRITE_TOKEN) {
-      const blob = await put(`uploads/${filename}`, buffer, {
+      const blob = await put(`uploads/${id}.${ext}`, buffer, {
         access: "public",
-        contentType: file.type,
+        contentType: detectedMime,
       });
       return NextResponse.json({ url: blob.url }, { status: 201 });
     }
 
-    if (process.env.VERCEL) {
-      return NextResponse.json(
-        {
-          error:
-            "Penyimpanan unggahan produksi (Vercel Blob) belum diaktifkan. Aktifkan Vercel Blob Storage di dashboard Vercel atau masukkan URL gambar langsung.",
-        },
-        { status: 503 }
-      );
-    }
+    await ensureMediaAssetsTable();
+    await db.insert(mediaAssets).values({
+      id,
+      contentType: detectedMime,
+      sizeBytes: buffer.length,
+      dataBase64: buffer.toString("base64"),
+      uploadedById: auth.user.id,
+      createdAt: new Date(),
+    });
 
-    const uploadDir = path.resolve(process.cwd(), "public", "uploads");
-    await fs.mkdir(uploadDir, { recursive: true });
-    await fs.writeFile(path.join(uploadDir, filename), buffer);
-
-    return NextResponse.json(
-      { url: `/uploads/${filename}` },
-      { status: 201 }
-    );
+    return NextResponse.json({ url: `/api/media/${id}` }, { status: 201 });
   } catch (error) {
     console.error("POST /api/upload error:", error);
     return NextResponse.json(

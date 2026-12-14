@@ -128,6 +128,17 @@ export const AGENDA_CATEGORIES = [
   "Seni & Olahraga",
 ] as const;
 
+export const DOCUMENT_CATEGORIES = [
+  "Formulir",
+  "Panduan",
+  "Modul Perkaderan",
+  "SK & Regulasi",
+  "Desain & Logo",
+  "Materi Kajian",
+] as const;
+
+export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
+
 export const STATUS_META: Record<
   ContentStatus,
   { label: string; description: string; badgeClass: string }

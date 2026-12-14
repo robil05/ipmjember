@@ -345,6 +345,8 @@ export function AgendaEditorForm({
               label="Poster / Banner Kegiatan"
               value={coverImage}
               onChange={setCoverImage}
+              variant="cover"
+              defaultAspect="16:9"
             />
           </div>
 

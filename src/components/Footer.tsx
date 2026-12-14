@@ -4,6 +4,11 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { db } from "@/db";
 import { orgProfile } from "@/db/schema";
+import {
+  buildGoogleMapsUrl,
+  buildInstagramUrl,
+  buildWhatsAppUrl,
+} from "@/lib/site";
 
 const FALLBACK_CONTACT = {
   address:
@@ -41,6 +46,11 @@ export async function Footer() {
   const email = profile?.email || FALLBACK_CONTACT.email;
   const phone = profile?.phone || FALLBACK_CONTACT.phone;
   const instagram = profile?.instagram || FALLBACK_CONTACT.instagram;
+
+  const mapsHref = buildGoogleMapsUrl(address);
+  const mailHref = `mailto:${email.trim()}`;
+  const waHref = buildWhatsAppUrl(phone);
+  const igHref = buildInstagramUrl(instagram);
 
   return (
     <footer className="mt-auto border-t-4 border-primary bg-dark text-zinc-200">
@@ -89,6 +99,11 @@ export async function Footer() {
                     Agenda Kegiatan
                   </Link>
                 </li>
+                <li>
+                  <Link href="/unduhan" className="hover:text-primary">
+                    Pusat Unduhan
+                  </Link>
+                </li>
               </ul>
             </div>
 
@@ -127,21 +142,45 @@ export async function Footer() {
               <ul className="mt-4 space-y-3 text-sm text-zinc-300">
                 <li className="flex items-start gap-2">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <span className="min-w-0 break-words">{address}</span>
+                  <a
+                    href={mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 break-words underline-offset-4 transition hover:text-primary hover:underline"
+                  >
+                    {address}
+                  </a>
                 </li>
                 <li className="flex items-start gap-2">
                   <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <span className="min-w-0 break-all sm:break-words">
+                  <a
+                    href={mailHref}
+                    className="min-w-0 break-all underline-offset-4 transition hover:text-primary hover:underline sm:break-words"
+                  >
                     {email}
-                  </span>
+                  </a>
                 </li>
                 <li className="flex items-start gap-2">
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <span className="min-w-0 break-words">{phone}</span>
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 break-words underline-offset-4 transition hover:text-primary hover:underline"
+                  >
+                    {phone}
+                  </a>
                 </li>
                 <li className="flex items-start gap-2">
                   <AtSign className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <span className="min-w-0 break-words">{instagram}</span>
+                  <a
+                    href={igHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 break-words underline-offset-4 transition hover:text-primary hover:underline"
+                  >
+                    {instagram}
+                  </a>
                 </li>
               </ul>
             </div>

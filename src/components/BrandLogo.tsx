@@ -4,18 +4,18 @@ interface BrandLogoProps {
   href?: string;
   dark?: boolean;
   subtitle?: string;
+  nativeNavigation?: boolean;
 }
 
 export function BrandLogo({
   href = "/",
   dark = false,
   subtitle = "Kabupaten Jember",
+  nativeNavigation = false,
 }: BrandLogoProps) {
-  return (
-    <Link
-      href={href}
-      className="group inline-flex min-w-0 items-center gap-2.5 sm:gap-3"
-    >
+  const className = "group inline-flex min-w-0 items-center gap-2.5 sm:gap-3";
+  const content = (
+    <>
       <div
         className={`shrink-0 transition-transform duration-200 group-hover:scale-105 ${
           dark ? "rounded-xl bg-white/95 p-1 shadow-xs" : ""
@@ -43,6 +43,20 @@ export function BrandLogo({
           {subtitle}
         </span>
       </div>
+    </>
+  );
+
+  if (nativeNavigation) {
+    return (
+      <a href={href} className={className}>
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={href} className={className}>
+      {content}
     </Link>
   );
 }

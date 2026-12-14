@@ -104,6 +104,31 @@ export const orgProfile = sqliteTable("org_profile", {
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });
 
+export const mediaAssets = sqliteTable("media_assets", {
+  id: text("id").primaryKey(),
+  contentType: text("content_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  dataBase64: text("data_base64").notNull(),
+  uploadedById: text("uploaded_by_id"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+export const documents = sqliteTable("documents", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(),
+  fileUrl: text("file_url").notNull(),
+  fileName: text("file_name").notNull(),
+  fileType: text("file_type").notNull(),
+  fileSize: integer("file_size").notNull(),
+  downloadCount: integer("download_count").notNull().default(0),
+  uploadedById: text("uploaded_by_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});
+
 export const usersRelations = relations(users, ({ many }) => ({
   authoredArticles: many(articles, { relationName: "authorArticles" }),
   reviewedArticles: many(articles, { relationName: "reviewerArticles" }),
@@ -141,3 +166,5 @@ export type UserRecord = typeof users.$inferSelect;
 export type ArticleRecord = typeof articles.$inferSelect;
 export type AgendaRecord = typeof agendas.$inferSelect;
 export type OrgProfileRecord = typeof orgProfile.$inferSelect;
+export type MediaAssetRecord = typeof mediaAssets.$inferSelect;
+export type DocumentRecord = typeof documents.$inferSelect;

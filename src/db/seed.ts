@@ -1,7 +1,8 @@
 import "./load-env";
 import { eq, ne } from "drizzle-orm";
+import { ensureDocumentsTable } from "./documents";
 import { db } from "./index";
-import { agendas, articles, orgProfile, users } from "./schema";
+import { agendas, articles, documents, orgProfile, users } from "./schema";
 
 async function seed() {
   const now = new Date();
@@ -21,7 +22,7 @@ async function seed() {
       id: "pd-ipm-jember",
       name: "Pimpinan Daerah Ikatan Pelajar Muhammadiyah Kabupaten Jember",
       shortName: "PD IPM Kab. Jember",
-      periode: "Periode Musyda XXIV (2024–2026)",
+      periode: "Periode Musyda XXIV (2026–2028)",
       tagline: "Nuun, walqalami wama yasturun — Pelajar Jember Berkemajuan",
       about:
         "Pimpinan Daerah Ikatan Pelajar Muhammadiyah (PD IPM) Kabupaten Jember merupakan organisasi otonom Muhammadiyah di tingkat kabupaten yang menghimpun, membina, dan menggerakkan pelajar Muhammadiyah di seluruh sekolah, madrasah, dan cabang IPM se-Kabupaten Jember.",
@@ -44,6 +45,11 @@ async function seed() {
       updatedAt: now,
     })
     .onConflictDoNothing();
+
+  await db
+    .update(orgProfile)
+    .set({ periode: "Periode Musyda XXIV (2026–2028)" })
+    .where(eq(orgProfile.periode, "Periode Musyda XXIV (2024–2026)"));
 
   const seedUsers = [
     {
@@ -675,6 +681,25 @@ Peserta berbagi pengalaman tentang bagaimana merancang kegiatan yang diminati si
       .set({ organizer: nextOrg })
       .where(eq(agendas.organizer, legacyOrg));
   }
+
+  await ensureDocumentsTable();
+  await db
+    .insert(documents)
+    .values({
+      id: "doc-logo-ipm-jember",
+      title: "Logo Resmi PD IPM Kabupaten Jember (Griya Nawasena)",
+      description:
+        "Aset logo resmi Pimpinan Daerah Ikatan Pelajar Muhammadiyah Kabupaten Jember beresolusi tinggi (format PNG transparan) untuk keperluan kop surat, publikasi, dan banner kegiatan.",
+      category: "Desain & Logo",
+      fileUrl: "/images/logo-ipm-jember.png",
+      fileName: "logo-ipm-jember.png",
+      fileType: "PNG",
+      fileSize: 233869,
+      downloadCount: 0,
+      uploadedById: "user-admin-fauzan",
+      createdAt: daysAgo(5),
+    })
+    .onConflictDoNothing();
 
   console.log("Seed data PD IPM Kabupaten Jember selesai!");
   process.exit(0);

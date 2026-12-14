@@ -2,7 +2,6 @@
 
 import { AlertCircle, ArrowLeft, Loader2, Shield, UserCheck } from "lucide-react";
 import { signIn } from "next-auth/react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -90,15 +89,16 @@ export function LoginClient({
   return (
     <div className="flex min-h-screen flex-col justify-center bg-canvas px-4 py-12 sm:px-6">
       <div className="mx-auto w-full max-w-lg">
-        <div className="mb-6 flex items-center justify-between">
-          <BrandLogo />
-          <Link
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <BrandLogo href="/" nativeNavigation />
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:text-ink"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-bold text-accent transition hover:bg-primary-soft hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Beranda Publik
-          </Link>
+          </a>
         </div>
 
         <div className="rounded-3xl border border-line border-t-4 border-t-primary bg-white p-7 shadow-xl shadow-zinc-900/5 sm:p-9">

@@ -20,7 +20,7 @@ export function OrgProfileForm({
     initialProfile?.shortName ?? "PD IPM Kab. Jember"
   );
   const [periode, setPeriode] = useState(
-    initialProfile?.periode ?? "Periode Musyda XXIV (2024–2026)"
+    initialProfile?.periode ?? "Periode Musyda XXIV (2026–2028)"
   );
   const [tagline, setTagline] = useState(
     initialProfile?.tagline ??

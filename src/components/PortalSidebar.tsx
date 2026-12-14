@@ -6,6 +6,7 @@ import {
   CheckSquare,
   ExternalLink,
   FileStack,
+  FolderDown,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -204,6 +205,19 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
             >
               <FileStack className="h-4 w-4" />
               Semua Konten
+            </Link>
+
+            <Link
+              href="/admin/dokumen"
+              onClick={() => setMobileOpenPath(null)}
+              className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
+                isActive("/admin/dokumen")
+                  ? "bg-primary font-bold text-ink"
+                  : "font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
+              }`}
+            >
+              <FolderDown className="h-4 w-4" />
+              Kelola Dokumen
             </Link>
 
             <Link

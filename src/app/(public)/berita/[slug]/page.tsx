@@ -8,6 +8,7 @@ import { RichContent } from "@/components/RichContent";
 import { ShareButton } from "@/components/ShareButton";
 import { db } from "@/db";
 import { articles, users } from "@/db/schema";
+import { resolveOgImage } from "@/lib/site";
 import {
   estimateReadingTime,
   formatDateID,
@@ -24,7 +25,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const [article] = await db
-    .select({ title: articles.title, excerpt: articles.excerpt })
+    .select({
+      title: articles.title,
+      excerpt: articles.excerpt,
+      coverImage: articles.coverImage,
+      publishedAt: articles.publishedAt,
+      updatedAt: articles.updatedAt,
+    })
     .from(articles)
     .where(
       and(
@@ -36,9 +43,27 @@ export async function generateMetadata({
     .limit(1);
 
   if (!article) return { title: "Berita Tidak Ditemukan" };
+
+  const ogImage = resolveOgImage(article.coverImage);
   return {
     title: article.title,
     description: article.excerpt,
+    openGraph: {
+      type: "article",
+      locale: "id_ID",
+      url: `/berita/${slug}`,
+      title: article.title,
+      description: article.excerpt,
+      publishedTime: article.publishedAt?.toISOString(),
+      modifiedTime: article.updatedAt?.toISOString(),
+      images: [{ url: ogImage, alt: article.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.excerpt,
+      images: [ogImage],
+    },
   };
 }
 

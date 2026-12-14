@@ -1,18 +1,36 @@
 import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
+import type { Metadata } from "next";
 import { CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { AgendaCard } from "@/components/AgendaCard";
 import { db } from "@/db";
 import { agendas } from "@/db/schema";
 import { AGENDA_CATEGORIES } from "@/lib/constants";
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import { getStartOfTodayWIB } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Agenda Kegiatan",
   description:
     "Jadwal kegiatan perkaderan, kajian pelajar, workshop, dan musyawarah PD & PC IPM Kabupaten Jember.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "/agenda",
+    title: "Agenda Kegiatan | PD IPM Kabupaten Jember",
+    description:
+      "Jadwal kegiatan perkaderan, kajian pelajar, workshop, dan musyawarah PD & PC IPM Kabupaten Jember.",
+    images: [{ url: DEFAULT_OG_IMAGE, alt: "Agenda Kegiatan PD IPM Jember" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Agenda Kegiatan | PD IPM Kabupaten Jember",
+    description:
+      "Jadwal kegiatan perkaderan, kajian pelajar, workshop, dan musyawarah PD & PC IPM Kabupaten Jember.",
+    images: [DEFAULT_OG_IMAGE],
+  },
 };
 
 export default async function AgendaListPage({

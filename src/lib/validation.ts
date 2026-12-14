@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DOCUMENT_CATEGORIES } from "./constants";
 
 const optionalMediaUrlSchema = z
   .string()
@@ -163,6 +164,22 @@ export const orgProfileUpdateSchema = z.object({
   phone: z.string().trim().min(5).max(60),
   instagram: z.string().trim().max(100),
   youtube: z.string().trim().max(120),
+});
+
+export const documentCreateSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(3, "Judul dokumen minimal 3 karakter")
+    .max(180, "Judul dokumen maksimal 180 karakter"),
+  description: z
+    .string()
+    .trim()
+    .min(5, "Deskripsi dokumen minimal 5 karakter")
+    .max(1000, "Deskripsi dokumen maksimal 1000 karakter"),
+  category: z.enum(DOCUMENT_CATEGORIES, {
+    message: "Kategori dokumen wajib dipilih",
+  }),
 });
 
 export function getFirstZodError(error: z.ZodError): string {

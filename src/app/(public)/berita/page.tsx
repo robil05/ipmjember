@@ -1,17 +1,35 @@
 import { and, desc, eq, like, or } from "drizzle-orm";
+import type { Metadata } from "next";
 import { Newspaper, Search } from "lucide-react";
 import Link from "next/link";
 import { ArticleCard } from "@/components/ArticleCard";
 import { db } from "@/db";
 import { articles, users } from "@/db/schema";
 import { BERITA_CATEGORIES } from "@/lib/constants";
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Berita Gerakan",
   description:
     "Kabar terbaru kegiatan, perkaderan, prestasi ranting, dan gerakan dakwah pelajar PD IPM Kabupaten Jember.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "/berita",
+    title: "Berita Gerakan | PD IPM Kabupaten Jember",
+    description:
+      "Kabar terbaru kegiatan, perkaderan, prestasi ranting, dan gerakan dakwah pelajar PD IPM Kabupaten Jember.",
+    images: [{ url: DEFAULT_OG_IMAGE, alt: "Berita Gerakan PD IPM Jember" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Berita Gerakan | PD IPM Kabupaten Jember",
+    description:
+      "Kabar terbaru kegiatan, perkaderan, prestasi ranting, dan gerakan dakwah pelajar PD IPM Kabupaten Jember.",
+    images: [DEFAULT_OG_IMAGE],
+  },
 };
 
 export default async function BeritaListPage({

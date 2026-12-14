@@ -225,6 +225,12 @@ export function ApprovalQueueClient({
             Kelola Pengguna
           </Link>
           <Link
+            href="/admin/dokumen"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-primary hover:bg-accent-soft"
+          >
+            Kelola Dokumen
+          </Link>
+          <Link
             href="/admin/konten"
             className="inline-flex items-center gap-1.5 rounded-xl bg-dark px-4 py-2 text-xs font-bold text-white hover:bg-dark-hover"
           >
