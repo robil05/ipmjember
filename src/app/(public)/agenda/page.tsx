@@ -5,6 +5,7 @@ import { AgendaCard } from "@/components/AgendaCard";
 import { db } from "@/db";
 import { agendas } from "@/db/schema";
 import { AGENDA_CATEGORIES } from "@/lib/constants";
+import { getStartOfTodayWIB } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -27,8 +28,7 @@ export default async function AgendaListPage({
       ? sp.category.trim()
       : "Semua";
 
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
+  const startOfToday = getStartOfTodayWIB();
 
   const conditions = [eq(agendas.status, "PUBLISHED")];
 
@@ -67,13 +67,13 @@ export default async function AgendaListPage({
   ] as const;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border border-line border-t-4 border-t-primary bg-white p-7 sm:p-10">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="rounded-3xl border border-line border-t-4 border-t-primary bg-white p-5 sm:p-10">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-accent uppercase">
           <CalendarDays className="h-4 w-4" />
           Kalender Gerakan
         </span>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
           Agenda Kegiatan PD IPM Jember
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-muted sm:text-base">
@@ -115,7 +115,7 @@ export default async function AgendaListPage({
               <Link
                 key={cat}
                 href={href}
-                className={`rounded-full border px-3.5 py-1.5 text-xs transition ${
+                className={`inline-flex min-h-[34px] items-center rounded-full border px-3.5 py-1.5 text-xs transition ${
                   active
                     ? "border-amber-300 bg-accent-soft font-bold text-accent-hover"
                     : "border-line bg-white font-semibold text-ink-muted hover:border-primary hover:text-ink"

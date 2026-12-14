@@ -10,11 +10,15 @@ import {
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ImageUploadField } from "@/components/ImageUploadField";
 import { RoleBadge } from "@/components/RoleBadge";
 import type { UserRecord } from "@/db/schema";
-import { BIDANG_OPTIONS } from "@/lib/constants";
+import {
+  BIDANG_OPTIONS,
+  PENGURUS_HARIAN_ROLES,
+  normalizeBidangName,
+} from "@/lib/constants";
 import { getInitials } from "@/lib/utils";
 
 interface ProfileFormProps {
@@ -29,10 +33,11 @@ interface ProfileFormProps {
 export function ProfileForm({ user, stats }: ProfileFormProps) {
   const router = useRouter();
   const { update } = useSession();
+  const messageRef = useRef<HTMLDivElement | null>(null);
 
   const [name, setName] = useState(user.name);
   const [jabatan, setJabatan] = useState(user.jabatan || "");
-  const [bidang, setBidang] = useState(user.bidang || "");
+  const [bidang, setBidang] = useState(normalizeBidangName(user.bidang));
   const [asalPimpinan, setAsalPimpinan] = useState(
     user.asalPimpinan || "PD IPM Kabupaten Jember"
   );
@@ -47,8 +52,26 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
     text: string;
   } | null>(null);
 
+  function showMessage(next: { type: "success" | "error"; text: string }) {
+    setMessage(next);
+    requestAnimationFrame(() => {
+      messageRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    });
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (name.trim().length < 2) {
+      showMessage({
+        type: "error",
+        text: "Nama lengkap minimal 2 karakter.",
+      });
+      return;
+    }
+
     setSaving(true);
     setMessage(null);
     try {
@@ -68,20 +91,20 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
       });
       const json = await res.json();
       if (!res.ok) {
-        setMessage({
+        showMessage({
           type: "error",
           text: json.error || "Gagal menyimpan profil.",
         });
       } else {
         await update();
         router.refresh();
-        setMessage({
+        showMessage({
           type: "success",
           text: "Profil Anda berhasil diperbarui.",
         });
       }
     } catch {
-      setMessage({
+      showMessage({
         type: "error",
         text: "Terjadi kesalahan jaringan saat menyimpan profil.",
       });
@@ -104,7 +127,7 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
         </div>
         <Link
           href={`/penulis/${user.id}`}
-          className="inline-flex items-center gap-2 self-start rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-primary hover:bg-accent-soft"
+          className="inline-flex w-full items-center justify-center gap-2 self-start rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-bold text-ink hover:border-primary hover:bg-accent-soft sm:w-auto"
         >
           Lihat Halaman Penulis
           <ExternalLink className="h-3.5 w-3.5" />
@@ -112,45 +135,48 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
       </div>
 
       {/* Header Card */}
-      <div className="rounded-3xl border border-line bg-white p-6">
+      <div className="rounded-3xl border border-line bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-4">
             {image ? (
               <img
                 src={image}
                 alt={name}
-                className="h-16 w-16 rounded-full object-cover ring-4 ring-primary-soft"
+                referrerPolicy="no-referrer"
+                className="h-16 w-16 shrink-0 rounded-full object-cover ring-4 ring-primary-soft"
               />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-dark text-lg font-extrabold text-primary ring-4 ring-primary-soft">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-dark text-lg font-extrabold text-primary ring-4 ring-primary-soft">
                 {getInitials(name)}
               </div>
             )}
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-bold text-ink">{name}</h2>
+                <h2 className="truncate text-lg font-bold text-ink">{name}</h2>
                 <RoleBadge role={user.role} />
               </div>
-              <p className="text-xs text-ink-muted">{user.email}</p>
+              <p className="truncate text-xs text-ink-muted">{user.email}</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-2xl border border-line bg-canvas-warm px-4 py-2.5">
+          <div className="grid grid-cols-3 gap-2 text-center sm:gap-3">
+            <div className="rounded-2xl border border-line bg-canvas-warm px-2.5 py-2.5 sm:px-4">
               <p className="text-lg font-extrabold text-accent">{stats.total}</p>
               <p className="text-[11px] text-ink-muted">Total Karya</p>
             </div>
-            <div className="rounded-2xl border border-line bg-canvas-warm px-4 py-2.5">
+            <div className="rounded-2xl border border-line bg-canvas-warm px-2.5 py-2.5 sm:px-4">
               <p className="text-lg font-extrabold text-accent">
                 {stats.published}
               </p>
               <p className="text-[11px] text-ink-muted">Tayang</p>
             </div>
-            <div className="rounded-2xl border border-line bg-canvas-warm px-4 py-2.5">
+            <div className="rounded-2xl border border-line bg-canvas-warm px-2.5 py-2.5 sm:px-4">
               <p className="text-lg font-extrabold text-accent">
                 {stats.pending}
               </p>
-              <p className="text-[11px] font-semibold text-ink-muted">Antrean</p>
+              <p className="text-[11px] font-semibold text-ink-muted">
+                Antrean
+              </p>
             </div>
           </div>
         </div>
@@ -159,10 +185,12 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
       {/* Form */}
       <form
         onSubmit={handleSubmit}
-        className="space-y-5 rounded-3xl border border-line bg-white p-6 sm:p-8"
+        className="space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-8"
       >
         {message && (
           <div
+            ref={messageRef}
+            role="status"
             className={`flex items-center gap-2.5 rounded-2xl border p-4 text-sm font-semibold ${
               message.type === "success"
                 ? "border-emerald-200 bg-emerald-50 text-emerald-800"
@@ -174,7 +202,7 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
             ) : (
               <ShieldAlert className="h-4 w-4 shrink-0 text-red-600" />
             )}
-            {message.text}
+            <span>{message.text}</span>
           </div>
         )}
 
@@ -212,9 +240,18 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
               type="text"
               value={jabatan}
               onChange={(e) => setJabatan(e.target.value)}
-              placeholder="Misal: Ketua Bidang PIP / Sekretaris Umum"
+              list="profile-jabatan-suggestions"
+              placeholder="Misal: Ketua Umum / Bendahara 1 / Ketua Bidang PIP"
               className="w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-primary/30"
             />
+            <datalist id="profile-jabatan-suggestions">
+              {PENGURUS_HARIAN_ROLES.map((r) => (
+                <option key={r} value={r} />
+              ))}
+              <option value="Ketua Bidang" />
+              <option value="Sekretaris Bidang" />
+              <option value="Anggota Bidang" />
+            </datalist>
           </div>
 
           <div>
@@ -302,7 +339,7 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-ink transition hover:bg-primary-hover disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-ink transition hover:bg-primary-hover disabled:opacity-60 sm:w-auto"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />

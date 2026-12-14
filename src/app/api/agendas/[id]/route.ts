@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { agendas, users } from "@/db/schema";
 import { getCurrentUser, requireAuth } from "@/lib/auth";
+import { parseWibDateInput } from "@/lib/utils";
 import { agendaUpdateSchema, getFirstZodError } from "@/lib/validation";
 
 export async function GET(
@@ -127,7 +128,7 @@ export async function PATCH(
 
     const data = parsed.data;
     const nextStartDate = data.startDate
-      ? new Date(data.startDate)
+      ? parseWibDateInput(data.startDate)
       : existing.startDate;
     if (Number.isNaN(nextStartDate.getTime())) {
       return NextResponse.json(
@@ -141,7 +142,7 @@ export async function PATCH(
       if (!data.endDate || data.endDate.trim() === "") {
         nextEndDate = null;
       } else {
-        nextEndDate = new Date(data.endDate);
+        nextEndDate = parseWibDateInput(data.endDate);
         if (Number.isNaN(nextEndDate.getTime())) {
           return NextResponse.json(
             { error: "Tanggal selesai tidak valid." },

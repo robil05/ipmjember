@@ -6,14 +6,16 @@ import {
   CalendarPlus,
   ExternalLink,
   Feather,
+  Loader2,
   Newspaper,
   Pencil,
   PenSquare,
   Trash2,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { AgendaRecord, ArticleRecord } from "@/db/schema";
 import type { UserRole } from "@/lib/constants";
@@ -25,6 +27,12 @@ interface DashboardContentListProps {
   initialArticles: ArticleRecord[];
   initialAgendas: AgendaRecord[];
 }
+
+type DeleteTarget = {
+  kind: "article" | "agenda";
+  id: string;
+  title: string;
+} | null;
 
 export function DashboardContentList({
   userName,
@@ -38,7 +46,25 @@ export function DashboardContentList({
   const [activeTab, setActiveTab] = useState<"BERITA" | "OPINI" | "AGENDA">(
     "BERITA"
   );
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!deleteTarget) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && !deleting) {
+        setDeleteTarget(null);
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [deleteTarget, deleting]);
 
   const beritaItems = articlesList.filter((a) => a.type === "BERITA");
   const opiniItems = articlesList.filter((a) => a.type === "OPINI");
@@ -51,35 +77,39 @@ export function DashboardContentList({
   ).length;
   const rejectedCount = allItems.filter((i) => i.status === "REJECTED").length;
 
-  async function handleDeleteArticle(id: string, title: string) {
-    if (!confirm(`Hapus tulisan "${title}"? Tindakan ini tidak bisa dibatalkan.`)) {
-      return;
-    }
-    setDeletingId(id);
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setActionError(null);
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/articles/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setArticlesList((prev) => prev.filter((item) => item.id !== id));
-        router.refresh();
+      const endpoint =
+        deleteTarget.kind === "article"
+          ? `/api/articles/${deleteTarget.id}`
+          : `/api/agendas/${deleteTarget.id}`;
+      const res = await fetch(endpoint, { method: "DELETE" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setActionError(json.error || "Gagal menghapus konten.");
+        setDeleteTarget(null);
+        return;
       }
-    } finally {
-      setDeletingId(null);
-    }
-  }
 
-  async function handleDeleteAgenda(id: string, title: string) {
-    if (!confirm(`Hapus agenda "${title}"? Tindakan ini tidak bisa dibatalkan.`)) {
-      return;
-    }
-    setDeletingId(id);
-    try {
-      const res = await fetch(`/api/agendas/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setAgendasList((prev) => prev.filter((item) => item.id !== id));
-        router.refresh();
+      if (deleteTarget.kind === "article") {
+        setArticlesList((prev) =>
+          prev.filter((item) => item.id !== deleteTarget.id)
+        );
+      } else {
+        setAgendasList((prev) =>
+          prev.filter((item) => item.id !== deleteTarget.id)
+        );
       }
+      setDeleteTarget(null);
+      router.refresh();
+    } catch {
+      setActionError("Terjadi kesalahan jaringan saat menghapus konten.");
+      setDeleteTarget(null);
     } finally {
-      setDeletingId(null);
+      setDeleting(false);
     }
   }
 
@@ -100,17 +130,17 @@ export function DashboardContentList({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
           <Link
             href="/dashboard/tulis"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover sm:w-auto"
           >
             <PenSquare className="h-4 w-4" />
             Tulis Berita / Opini
           </Link>
           <Link
             href="/dashboard/agenda/baru"
-            className="inline-flex items-center gap-2 rounded-xl bg-dark px-4 py-2.5 text-sm font-bold text-white transition hover:bg-dark-hover"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-dark px-4 py-2.5 text-sm font-bold text-white transition hover:bg-dark-hover sm:w-auto"
           >
             <CalendarPlus className="h-4 w-4 text-primary" />
             Ajukan Agenda
@@ -119,10 +149,12 @@ export function DashboardContentList({
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div className="rounded-2xl border border-line bg-white p-4">
           <p className="text-xs font-semibold text-ink-muted">Total Kiriman</p>
-          <p className="mt-1 text-2xl font-extrabold text-accent">{totalCount}</p>
+          <p className="mt-1 text-2xl font-extrabold text-accent">
+            {totalCount}
+          </p>
         </div>
         <div className="rounded-2xl border border-amber-200 bg-canvas-warm p-4">
           <p className="text-xs font-semibold text-ink-muted">
@@ -150,13 +182,33 @@ export function DashboardContentList({
         </div>
       </div>
 
+      {actionError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
+        >
+          <span className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-red-600" />
+            {actionError}
+          </span>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="text-red-700 hover:text-ink"
+            aria-label="Tutup pesan error"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {/* Tabs */}
-      <div className="rounded-3xl border border-line bg-white p-5 sm:p-6">
+      <div className="rounded-3xl border border-line bg-white p-4 sm:p-6">
         <div className="flex flex-wrap gap-2 border-b border-line pb-4">
           <button
             type="button"
             onClick={() => setActiveTab("BERITA")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:px-4 sm:text-sm ${
               activeTab === "BERITA"
                 ? "bg-dark text-white"
                 : "bg-canvas text-ink-muted hover:bg-zinc-200/70 hover:text-ink"
@@ -168,7 +220,7 @@ export function DashboardContentList({
           <button
             type="button"
             onClick={() => setActiveTab("OPINI")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:px-4 sm:text-sm ${
               activeTab === "OPINI"
                 ? "bg-dark text-white"
                 : "bg-canvas text-ink-muted hover:bg-zinc-200/70 hover:text-ink"
@@ -180,7 +232,7 @@ export function DashboardContentList({
           <button
             type="button"
             onClick={() => setActiveTab("AGENDA")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:px-4 sm:text-sm ${
               activeTab === "AGENDA"
                 ? "bg-dark text-white"
                 : "bg-canvas text-ink-muted hover:bg-zinc-200/70 hover:text-ink"
@@ -198,7 +250,7 @@ export function DashboardContentList({
               displayedArticles.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-2xl border border-line bg-canvas p-5"
+                  className="rounded-2xl border border-line bg-canvas p-4 sm:p-5"
                 >
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <div className="min-w-0 flex-1">
@@ -211,10 +263,10 @@ export function DashboardContentList({
                           Diperbarui {formatDateID(item.updatedAt)}
                         </span>
                       </div>
-                      <h3 className="mt-2.5 text-base font-bold text-ink sm:text-lg">
+                      <h3 className="mt-2.5 break-words text-base font-bold text-ink sm:text-lg">
                         {item.title}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-sm text-ink-muted">
+                      <p className="mt-1 line-clamp-2 break-words text-sm text-ink-muted">
                         {item.excerpt}
                       </p>
                     </div>
@@ -242,9 +294,14 @@ export function DashboardContentList({
                       </Link>
                       <button
                         type="button"
-                        disabled={deletingId === item.id}
-                        onClick={() => handleDeleteArticle(item.id, item.title)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                        onClick={() =>
+                          setDeleteTarget({
+                            kind: "article",
+                            id: item.id,
+                            title: item.title,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Hapus
@@ -255,9 +312,9 @@ export function DashboardContentList({
                   {item.status === "REJECTED" && item.reviewNote && (
                     <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-bold">Catatan Revisi dari Admin:</p>
-                        <p className="mt-0.5 leading-relaxed">
+                        <p className="mt-0.5 break-words leading-relaxed">
                           {item.reviewNote}
                         </p>
                       </div>
@@ -281,7 +338,7 @@ export function DashboardContentList({
             agendasList.map((agenda) => (
               <div
                 key={agenda.id}
-                className="rounded-2xl border border-line bg-canvas p-5"
+                className="rounded-2xl border border-line bg-canvas p-4 sm:p-5"
               >
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                   <div className="min-w-0 flex-1">
@@ -294,10 +351,10 @@ export function DashboardContentList({
                         Pelaksanaan: {formatDateID(agenda.startDate)}
                       </span>
                     </div>
-                    <h3 className="mt-2.5 text-base font-bold text-ink sm:text-lg">
+                    <h3 className="mt-2.5 break-words text-base font-bold text-ink sm:text-lg">
                       {agenda.title}
                     </h3>
-                    <p className="mt-1 text-xs text-ink-muted">
+                    <p className="mt-1 break-words text-xs text-ink-muted">
                       {agenda.location} • {agenda.timeText}
                     </p>
                   </div>
@@ -321,9 +378,14 @@ export function DashboardContentList({
                     </Link>
                     <button
                       type="button"
-                      disabled={deletingId === agenda.id}
-                      onClick={() => handleDeleteAgenda(agenda.id, agenda.title)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      onClick={() =>
+                        setDeleteTarget({
+                          kind: "agenda",
+                          id: agenda.id,
+                          title: agenda.title,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Hapus
@@ -334,9 +396,9 @@ export function DashboardContentList({
                 {agenda.status === "REJECTED" && agenda.reviewNote && (
                   <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-bold">Catatan Revisi dari Admin:</p>
-                      <p className="mt-0.5 leading-relaxed">
+                      <p className="mt-0.5 break-words leading-relaxed">
                         {agenda.reviewNote}
                       </p>
                     </div>
@@ -357,6 +419,55 @@ export function DashboardContentList({
           )}
         </div>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-dark/55 p-4 backdrop-blur-xs"
+          onClick={() => !deleting && setDeleteTarget(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-base font-extrabold text-ink">
+                  Hapus {deleteTarget.kind === "article" ? "Tulisan" : "Agenda"}?
+                </h2>
+                <p className="mt-1 break-words text-xs leading-relaxed text-ink-muted">
+                  Konten{" "}
+                  <strong className="text-ink">&ldquo;{deleteTarget.title}&rdquo;</strong>{" "}
+                  akan dihapus permanen dan tidak bisa dikembalikan.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-bold text-ink hover:bg-canvas disabled:opacity-60 sm:w-auto"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={confirmDelete}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-60 sm:w-auto"
+              >
+                {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Ya, Hapus Permanen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

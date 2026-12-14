@@ -137,7 +137,7 @@ export default async function OpiniDetailPage({
         Kembali ke Mimbar Opini Pelajar
       </Link>
 
-      <article className="mt-6 rounded-3xl border border-line border-t-4 border-t-primary bg-white p-6 sm:p-12">
+      <article className="mt-6 rounded-3xl border border-line border-t-4 border-t-primary bg-white p-5 sm:p-12">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-accent-soft px-3.5 py-1 text-xs font-bold text-accent-hover">
             <Feather className="h-3.5 w-3.5 text-accent" />
@@ -146,11 +146,11 @@ export default async function OpiniDetailPage({
           <ShareButton title={article.title} />
         </div>
 
-        <h1 className="mt-5 font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">
+        <h1 className="mt-5 break-words font-serif text-2xl font-bold leading-tight text-ink sm:text-4xl">
           {article.title}
         </h1>
 
-        <p className="mt-4 font-serif text-lg italic leading-relaxed text-ink-muted">
+        <p className="mt-4 break-words font-serif text-base italic leading-relaxed text-ink-muted sm:text-lg">
           {article.excerpt}
         </p>
 
@@ -179,7 +179,7 @@ export default async function OpiniDetailPage({
           </div>
         )}
 
-        <div className="mt-8">
+        <div className="mt-8 max-w-3xl">
           <RichContent content={article.content} variant="opini" />
         </div>
 
@@ -189,7 +189,7 @@ export default async function OpiniDetailPage({
             {tags.map((t) => (
               <span
                 key={t}
-                className="rounded-lg bg-canvas px-2.5 py-1 text-xs font-medium text-ink-muted"
+                className="break-words rounded-lg bg-canvas px-2.5 py-1 text-xs font-medium text-ink-muted"
               >
                 #{t}
               </span>
@@ -198,12 +198,13 @@ export default async function OpiniDetailPage({
         )}
 
         {article.author && (
-          <div className="mt-9 rounded-2xl border border-line bg-canvas-warm p-6">
+          <div className="mt-9 rounded-2xl border border-line bg-canvas-warm p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               {article.author.image ? (
                 <img
                   src={article.author.image}
                   alt={article.author.name}
+                  referrerPolicy="no-referrer"
                   className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-primary"
                 />
               ) : (
@@ -217,21 +218,27 @@ export default async function OpiniDetailPage({
                 </span>
                 <Link
                   href={`/penulis/${article.author.id}`}
-                  className="mt-0.5 block text-lg font-bold text-ink hover:text-accent"
+                  className="mt-0.5 block truncate text-lg font-bold text-ink hover:text-accent"
                 >
                   {article.author.name}
                 </Link>
                 {article.author.jabatan && (
-                  <p className="text-xs font-bold text-accent">
+                  <p className="truncate text-xs font-bold text-accent">
                     {article.author.jabatan}
                   </p>
                 )}
                 {article.author.bio && (
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  <p className="mt-2 break-words text-sm leading-relaxed text-ink-muted">
                     {article.author.bio}
                   </p>
                 )}
               </div>
+              <Link
+                href={`/penulis/${article.author.id}`}
+                className="w-full shrink-0 rounded-xl border border-line bg-white px-4 py-2 text-center text-xs font-bold text-ink hover:border-primary hover:bg-accent-soft sm:w-auto"
+              >
+                Profil Penulis
+              </Link>
             </div>
           </div>
         )}

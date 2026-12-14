@@ -97,7 +97,7 @@ export default async function AgendaDetailPage({
           />
         </div>
 
-        <div className="p-6 sm:p-10">
+        <div className="p-5 sm:p-10">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-amber-200/80 bg-accent-soft px-3.5 py-1 text-xs font-bold text-accent-hover">
@@ -117,11 +117,11 @@ export default async function AgendaDetailPage({
           </div>
 
           <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start">
-            <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-2xl border border-line border-t-4 border-t-primary bg-canvas-warm text-center text-ink">
-              <span className="text-xs font-extrabold tracking-wider text-accent-hover">
+            <div className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border border-line border-t-4 border-t-primary bg-canvas-warm text-center text-ink sm:h-24 sm:w-24">
+              <span className="text-[11px] font-extrabold tracking-wider text-accent-hover sm:text-xs">
                 {parts.month}
               </span>
-              <span className="text-3xl font-extrabold leading-none">
+              <span className="text-2xl font-extrabold leading-none sm:text-3xl">
                 {parts.day}
               </span>
               <span className="mt-1 text-[11px] font-semibold text-ink-muted">
@@ -129,8 +129,8 @@ export default async function AgendaDetailPage({
               </span>
             </div>
 
-            <div>
-              <h1 className="text-2xl font-extrabold leading-tight text-ink sm:text-4xl">
+            <div className="min-w-0">
+              <h1 className="break-words text-2xl font-extrabold leading-tight text-ink sm:text-4xl">
                 {agenda.title}
               </h1>
               <p className="mt-2 text-sm font-medium text-ink-muted">
@@ -147,11 +147,11 @@ export default async function AgendaDetailPage({
           <div className="mt-8 grid gap-4 rounded-2xl border border-line bg-canvas p-5 sm:grid-cols-2">
             <div className="flex items-start gap-3">
               <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-ink-muted uppercase">
                   Tanggal
                 </p>
-                <p className="mt-0.5 text-sm font-semibold text-ink">
+                <p className="mt-0.5 break-words text-sm font-semibold text-ink">
                   {formatDateID(agenda.startDate)}
                   {agenda.endDate &&
                   formatDateID(agenda.endDate) !==
@@ -164,11 +164,11 @@ export default async function AgendaDetailPage({
 
             <div className="flex items-start gap-3">
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-ink-muted uppercase">
                   Waktu
                 </p>
-                <p className="mt-0.5 text-sm font-semibold text-ink">
+                <p className="mt-0.5 break-words text-sm font-semibold text-ink">
                   {agenda.timeText}
                 </p>
               </div>
@@ -176,11 +176,11 @@ export default async function AgendaDetailPage({
 
             <div className="flex items-start gap-3">
               <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-ink-muted uppercase">
                   Lokasi
                 </p>
-                <p className="mt-0.5 text-sm font-semibold text-ink">
+                <p className="mt-0.5 break-words text-sm font-semibold text-ink">
                   {agenda.location}
                 </p>
               </div>
@@ -188,11 +188,11 @@ export default async function AgendaDetailPage({
 
             <div className="flex items-start gap-3">
               <Users className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-ink-muted uppercase">
                   Penyelenggara
                 </p>
-                <p className="mt-0.5 text-sm font-semibold text-ink">
+                <p className="mt-0.5 break-words text-sm font-semibold text-ink">
                   {agenda.organizer}
                 </p>
               </div>
@@ -201,11 +201,11 @@ export default async function AgendaDetailPage({
             {agenda.contactPerson && (
               <div className="flex items-start gap-3 sm:col-span-2">
                 <Phone className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-bold text-ink-muted uppercase">
                     Narahubung
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-ink">
+                  <p className="mt-0.5 break-words text-sm font-semibold text-ink">
                     {agenda.contactPerson}
                   </p>
                 </div>
@@ -237,7 +237,7 @@ export default async function AgendaDetailPage({
                 href={agenda.registrationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-ink transition hover:bg-primary-hover"
+                className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-ink transition hover:bg-primary-hover sm:w-auto"
               >
                 Daftar Sekarang
                 <ExternalLink className="h-4 w-4" />

@@ -6,6 +6,7 @@ import { ArticleCard } from "@/components/ArticleCard";
 import { RoleBadge } from "@/components/RoleBadge";
 import { db } from "@/db";
 import { articles, users } from "@/db/schema";
+import { normalizeBidangName } from "@/lib/constants";
 import { getInitials } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -65,12 +66,13 @@ export default async function AuthorProfilePage({
         Kembali ke Profil PD IPM
       </Link>
 
-      <div className="mt-6 rounded-3xl border border-line border-t-4 border-t-primary bg-white p-7 sm:p-10">
+      <div className="mt-6 rounded-3xl border border-line border-t-4 border-t-primary bg-white p-5 sm:p-10">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
           {author.image ? (
             <img
               src={author.image}
               alt={author.name}
+              referrerPolicy="no-referrer"
               className="h-24 w-24 shrink-0 rounded-full object-cover ring-4 ring-primary-soft"
             />
           ) : (
@@ -81,41 +83,43 @@ export default async function AuthorProfilePage({
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">
+              <h1 className="break-words text-2xl font-extrabold text-ink sm:text-3xl">
                 {author.name}
               </h1>
               <RoleBadge role={author.role} />
             </div>
 
             {author.jabatan && (
-              <p className="mt-1.5 text-base font-bold text-accent">
+              <p className="mt-1.5 break-words text-base font-bold text-accent">
                 {author.jabatan}
               </p>
             )}
 
-            <div className="mt-3 flex flex-wrap gap-3 text-xs text-ink-muted">
-              {author.bidang && (
+            <div className="mt-3 flex flex-wrap gap-2 text-xs text-ink-muted sm:gap-3">
+              {normalizeBidangName(author.bidang) && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 font-medium">
-                  <Layers className="h-3.5 w-3.5 text-accent" />
-                  {author.bidang}
+                  <Layers className="h-3.5 w-3.5 shrink-0 text-accent" />
+                  <span className="break-words">
+                    {normalizeBidangName(author.bidang)}
+                  </span>
                 </span>
               )}
               {author.asalPimpinan && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 font-medium">
-                  <Building2 className="h-3.5 w-3.5 text-accent" />
-                  {author.asalPimpinan}
+                  <Building2 className="h-3.5 w-3.5 shrink-0 text-accent" />
+                  <span className="break-words">{author.asalPimpinan}</span>
                 </span>
               )}
               {author.instagram && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 font-medium">
-                  <AtSign className="h-3.5 w-3.5 text-accent" />
-                  {author.instagram}
+                  <AtSign className="h-3.5 w-3.5 shrink-0 text-accent" />
+                  <span className="break-words">{author.instagram}</span>
                 </span>
               )}
             </div>
 
             {author.bio && (
-              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
+              <p className="mt-4 max-w-3xl break-words text-sm leading-relaxed text-ink-muted sm:text-base">
                 {author.bio}
               </p>
             )}

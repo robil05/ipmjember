@@ -1,5 +1,5 @@
 import "./load-env";
-import { ne } from "drizzle-orm";
+import { eq, ne } from "drizzle-orm";
 import { db } from "./index";
 import { agendas, articles, orgProfile, users } from "./schema";
 
@@ -53,7 +53,7 @@ async function seed() {
       image: null,
       role: "ADMIN" as const,
       jabatan: "Ketua Umum",
-      bidang: "Pimpinan Harian",
+      bidang: "Bidang Pengurus Harian",
       asalPimpinan: "PD IPM Kabupaten Jember",
       bio: "Pelajar dan aktivis dakwah Muhammadiyah asal Jember yang fokus pada penguatan ekosistem kaderisasi pelajar, tata kelola organisasi digital, dan kolaborasi antar-ranting se-Tapal Kuda.",
       phone: "085234001961",
@@ -71,7 +71,7 @@ async function seed() {
       image: null,
       role: "USER" as const,
       jabatan: "Sekretaris Umum",
-      bidang: "Pimpinan Harian",
+      bidang: "Bidang Pengurus Harian",
       asalPimpinan: "PD IPM Kabupaten Jember",
       bio: "Mengawal tertib administrasi organisasi, dokumentasi persidangan, dan pendampingan administrasi Pimpinan Cabang serta Pimpinan Ranting IPM di Kabupaten Jember.",
       phone: "085234001962",
@@ -143,6 +143,22 @@ async function seed() {
   }
 
   await db.update(users).set({ role: "USER" }).where(ne(users.role, "ADMIN"));
+
+  const legacyBidangMigrations: Array<[string, string]> = [
+    ["Pimpinan Harian", "Bidang Pengurus Harian"],
+    ["Bidang Ipmawati", "Bidang Pengarusutamaan Gender (PUG)"],
+    [
+      "Bidang Pengembangan Kreativitas dan Kewirausahaan (PKK)",
+      "Bidang Ekonomi Kreatif (Ekraf)",
+    ],
+    ["Bidang Apresiasi Seni, Budaya, dan Olahraga (ASBO)", "Bidang Seni Budaya"],
+  ];
+  for (const [legacyBidang, nextBidang] of legacyBidangMigrations) {
+    await db
+      .update(users)
+      .set({ bidang: nextBidang })
+      .where(eq(users.bidang, legacyBidang));
+  }
 
   const seedArticles = [
     {
@@ -600,7 +616,7 @@ Peserta berbagi pengalaman tentang bagaimana merancang kegiatan yang diminati si
       endDate: daysAgo(14),
       timeText: "08.00 – 16.00 WIB",
       location: "Gedung Dakwah Muhammadiyah Kabupaten Jember",
-      organizer: "Pimpinan Harian PD IPM Kab. Jember",
+      organizer: "Bidang Pengurus Harian PD IPM Kab. Jember",
       category: "Musyawarah & Rapat",
       registrationUrl: null,
       contactPerson: "Sekretariat PD IPM Jember",
@@ -624,7 +640,7 @@ Peserta berbagi pengalaman tentang bagaimana merancang kegiatan yang diminati si
       endDate: daysFromNow(37, 16, 0),
       timeText: "07.30 – 16.00 WIB",
       location: "GOR PKPSO Kaliwates & Lapangan Perguruan Muhammadiyah Jember",
-      organizer: "Bidang ASBO PD IPM Kab. Jember",
+      organizer: "Bidang Seni Budaya & PPK PD IPM Kab. Jember",
       category: "Seni & Olahraga",
       registrationUrl: null,
       contactPerson: "Ipmawati Nabila (0852-3400-1962)",
@@ -641,6 +657,23 @@ Peserta berbagi pengalaman tentang bagaimana merancang kegiatan yang diminati si
 
   for (const ag of seedAgendas) {
     await db.insert(agendas).values(ag).onConflictDoNothing();
+  }
+
+  const legacyOrganizerMigrations: Array<[string, string]> = [
+    [
+      "Pimpinan Harian PD IPM Kab. Jember",
+      "Bidang Pengurus Harian PD IPM Kab. Jember",
+    ],
+    [
+      "Bidang ASBO PD IPM Kab. Jember",
+      "Bidang Seni Budaya & PPK PD IPM Kab. Jember",
+    ],
+  ];
+  for (const [legacyOrg, nextOrg] of legacyOrganizerMigrations) {
+    await db
+      .update(agendas)
+      .set({ organizer: nextOrg })
+      .where(eq(agendas.organizer, legacyOrg));
   }
 
   console.log("Seed data PD IPM Kabupaten Jember selesai!");

@@ -92,14 +92,34 @@ export function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+export function getStartOfTodayWIB(): Date {
+  const ymd = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  return new Date(`${ymd}T00:00:00+07:00`);
+}
+
+export function parseWibDateInput(value: string): Date {
+  const trimmed = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return new Date(`${trimmed}T00:00:00+07:00`);
+  }
+  return new Date(trimmed);
+}
+
 export function toDateInputValue(dateInput: Date | number | string | null | undefined): string {
   if (!dateInput) return "";
   const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
   if (Number.isNaN(date.getTime())) return "";
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
 }
 
 export function parseTags(tagsString: string | null | undefined): string[] {
@@ -113,7 +133,5 @@ export function parseTags(tagsString: string | null | undefined): string[] {
 export function isPastAgendaDate(dateInput: Date | number | string): boolean {
   const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
   if (Number.isNaN(date.getTime())) return false;
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  return date.getTime() < startOfToday.getTime();
+  return date.getTime() < getStartOfTodayWIB().getTime();
 }

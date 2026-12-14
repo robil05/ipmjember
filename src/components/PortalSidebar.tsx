@@ -17,7 +17,7 @@ import {
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { RoleBadge } from "@/components/RoleBadge";
 import type { UserRole } from "@/lib/constants";
@@ -37,9 +37,27 @@ interface PortalSidebarProps {
 
 export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
 
+  const mobileOpen = mobileOpenPath === pathname;
   const isAdmin = user.role === "ADMIN";
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMobileOpenPath(null);
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileOpen]);
 
   function isActive(href: string) {
     if (href === "/dashboard" || href === "/admin") {
@@ -49,10 +67,18 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
   }
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between p-4">
+    <div className="flex min-h-full flex-col justify-between gap-6 p-4">
       <div className="space-y-6">
-        <div className="px-2 pt-1">
+        <div className="flex items-center justify-between px-2 pt-1">
           <BrandLogo href="/" subtitle="Portal User & Admin" />
+          <button
+            type="button"
+            onClick={() => setMobileOpenPath(null)}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-canvas hover:text-ink lg:hidden"
+            aria-label="Tutup menu"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         <div className="rounded-2xl border border-line bg-canvas p-3.5">
@@ -61,6 +87,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
               <img
                 src={user.image}
                 alt={user.name}
+                referrerPolicy="no-referrer"
                 className="h-10 w-10 shrink-0 rounded-full object-cover"
               />
             ) : (
@@ -89,7 +116,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
 
           <Link
             href="/profil-saya"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => setMobileOpenPath(null)}
             className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
               isActive("/profil-saya")
                 ? "bg-primary font-bold text-ink"
@@ -102,7 +129,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
 
           <Link
             href="/dashboard"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => setMobileOpenPath(null)}
             className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
               isActive("/dashboard")
                 ? "bg-primary font-bold text-ink"
@@ -115,7 +142,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
 
           <Link
             href="/dashboard/tulis"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => setMobileOpenPath(null)}
             className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
               isActive("/dashboard/tulis")
                 ? "bg-primary font-bold text-ink"
@@ -128,7 +155,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
 
           <Link
             href="/dashboard/agenda/baru"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => setMobileOpenPath(null)}
             className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
               isActive("/dashboard/agenda")
                 ? "bg-primary font-bold text-ink"
@@ -148,7 +175,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
 
             <Link
               href="/admin"
-              onClick={() => setMobileOpen(false)}
+              onClick={() => setMobileOpenPath(null)}
               className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm transition ${
                 isActive("/admin")
                   ? "bg-primary font-bold text-ink"
@@ -168,7 +195,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
 
             <Link
               href="/admin/konten"
-              onClick={() => setMobileOpen(false)}
+              onClick={() => setMobileOpenPath(null)}
               className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
                 isActive("/admin/konten")
                   ? "bg-primary font-bold text-ink"
@@ -181,7 +208,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
 
             <Link
               href="/admin/pengguna"
-              onClick={() => setMobileOpen(false)}
+              onClick={() => setMobileOpenPath(null)}
               className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
                 isActive("/admin/pengguna")
                   ? "bg-primary font-bold text-ink"
@@ -194,7 +221,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
 
             <Link
               href="/admin/profil-organisasi"
-              onClick={() => setMobileOpen(false)}
+              onClick={() => setMobileOpenPath(null)}
               className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
                 isActive("/admin/profil-organisasi")
                   ? "bg-primary font-bold text-ink"
@@ -211,6 +238,7 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
       <div className="space-y-1 border-t border-line pt-4">
         <Link
           href="/"
+          onClick={() => setMobileOpenPath(null)}
           className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
         >
           <ExternalLink className="h-4 w-4" />
@@ -231,12 +259,15 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
   return (
     <>
       {/* Mobile Header */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-t-4 border-primary border-b border-line bg-white px-4 py-3 lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center justify-between gap-3 border-t-4 border-primary border-b border-line bg-white px-4 py-3 lg:hidden">
         <BrandLogo href="/" subtitle="Portal PD IPM" />
         <button
           type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-ink"
+          onClick={() =>
+            setMobileOpenPath((prev) => (prev === pathname ? null : pathname))
+          }
+          aria-expanded={mobileOpen}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line text-ink"
           aria-label="Toggle menu portal"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -247,9 +278,9 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
             className="fixed inset-0 bg-dark/40"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => setMobileOpenPath(null)}
           />
-          <aside className="relative z-50 w-72 bg-white shadow-xl">
+          <aside className="relative z-50 h-full w-72 max-w-[85vw] overflow-y-auto border-t-4 border-primary bg-white shadow-xl">
             {navContent}
           </aside>
         </div>

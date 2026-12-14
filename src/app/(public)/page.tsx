@@ -15,7 +15,7 @@ import { AgendaCard } from "@/components/AgendaCard";
 import { ArticleCard } from "@/components/ArticleCard";
 import { db } from "@/db";
 import { agendas, articles, orgProfile, users } from "@/db/schema";
-import { formatDateID } from "@/lib/utils";
+import { formatDateID, getStartOfTodayWIB } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -59,8 +59,7 @@ export default async function HomePage() {
   const recentBerita = beritaList.slice(1, 4);
   const recentOpini = opiniList.slice(0, 3);
 
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
+  const startOfToday = getStartOfTodayWIB();
 
   const upcomingAgendas = await db
     .select({
@@ -100,8 +99,8 @@ export default async function HomePage() {
               "radial-gradient(circle at 90% 10%, rgba(250, 204, 21, 0.24) 0%, rgba(254, 249, 195, 0.16) 28%, transparent 56%), radial-gradient(circle at 6% 92%, rgba(250, 204, 21, 0.08) 0%, transparent 40%)",
           }}
         />
-        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
+        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-18">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-primary-soft px-3.5 py-1.5 text-xs font-bold tracking-wide text-accent-hover">
                 <Sparkles className="h-3.5 w-3.5 text-accent" />
@@ -114,34 +113,34 @@ export default async function HomePage() {
                 Menggerakkan Zaman.
               </h1>
 
-              <p className="mt-4 font-serif text-lg font-medium italic text-ink/80">
+              <p className="mt-4 font-serif text-base font-medium italic text-ink/80 sm:text-lg">
                 &ldquo;Nuun, walqalami wama yasturun&rdquo; — Demi pena dan apa
                 yang mereka tuliskan.
               </p>
 
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
                 {profile?.about ||
                   "Portal resmi Pimpinan Daerah Ikatan Pelajar Muhammadiyah Kabupaten Jember untuk kabar gerakan, gagasan opini pelajar, profil pimpinan, serta kalender kegiatan daerah."}
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/berita"
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-ink shadow-xs transition hover:bg-primary-hover"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-ink shadow-xs transition hover:bg-primary-hover sm:w-auto"
                 >
                   Baca Berita Gerakan
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/opini"
-                  className="inline-flex items-center gap-2 rounded-xl bg-dark px-5 py-3 text-sm font-bold text-white transition hover:bg-dark-hover"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-dark px-5 py-3 text-sm font-bold text-white transition hover:bg-dark-hover sm:w-auto"
                 >
                   <Feather className="h-4 w-4 text-primary" />
                   Mimbar Opini Pelajar
                 </Link>
                 <Link
                   href="/profil"
-                  className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-line-strong hover:bg-canvas"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-line-strong hover:bg-canvas sm:w-auto"
                 >
                   Profil PD IPM
                 </Link>
@@ -256,11 +255,17 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {recentBerita.map((item) => (
-            <ArticleCard key={item.id} article={item} />
-          ))}
-        </div>
+        {recentBerita.length > 0 ? (
+          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {recentBerita.map((item) => (
+              <ArticleCard key={item.id} article={item} />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-8 rounded-2xl border border-line bg-white p-8 text-center text-sm text-ink-muted">
+            Berita gerakan lainnya segera hadir.
+          </div>
+        )}
       </section>
 
       {/* Mimbar Opini Pelajar */}
@@ -289,11 +294,17 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {recentOpini.map((item) => (
-              <ArticleCard key={item.id} article={item} />
-            ))}
-          </div>
+          {recentOpini.length > 0 ? (
+            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {recentOpini.map((item) => (
+                <ArticleCard key={item.id} article={item} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-8 rounded-2xl border border-line bg-white p-8 text-center text-sm text-ink-muted">
+              Belum ada opini pelajar yang ditayangkan.
+            </div>
+          )}
         </div>
       </section>
 

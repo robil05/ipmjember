@@ -60,7 +60,7 @@ export function RichContent({ content, variant = "berita" }: RichContentProps) {
       blocks.push(
         <h3
           key={`h3-${blockKey++}`}
-          className={`mt-7 mb-3 text-xl font-bold text-accent-hover ${
+          className={`mt-7 mb-3 break-words text-xl font-bold text-accent-hover ${
             isOpini ? "font-serif" : "font-sans"
           }`}
         >
@@ -75,7 +75,7 @@ export function RichContent({ content, variant = "berita" }: RichContentProps) {
       blocks.push(
         <h2
           key={`h2-${blockKey++}`}
-          className={`mt-8 mb-3 text-2xl font-extrabold tracking-tight text-ink ${
+          className={`mt-8 mb-3 break-words text-2xl font-extrabold tracking-tight text-ink ${
             isOpini ? "font-serif" : "font-sans"
           }`}
         >
@@ -95,7 +95,7 @@ export function RichContent({ content, variant = "berita" }: RichContentProps) {
       blocks.push(
         <blockquote
           key={`bq-${blockKey++}`}
-          className="my-6 rounded-r-xl border-l-4 border-primary bg-canvas-warm px-5 py-4 font-serif text-lg italic leading-relaxed text-ink"
+          className="my-6 break-words rounded-r-xl border-l-4 border-primary bg-canvas-warm px-5 py-4 font-serif text-lg italic leading-relaxed text-ink"
         >
           {renderInlineFormatting(quoteLines.join(" "))}
         </blockquote>
@@ -115,7 +115,7 @@ export function RichContent({ content, variant = "berita" }: RichContentProps) {
       blocks.push(
         <ul
           key={`ul-${blockKey++}`}
-          className={`my-4 list-disc space-y-2 pl-6 text-ink/90 ${
+          className={`my-4 list-disc space-y-2 break-words pl-6 text-ink/90 ${
             isOpini ? "font-serif text-[17px] leading-8" : "text-base leading-7"
           }`}
         >
@@ -136,7 +136,7 @@ export function RichContent({ content, variant = "berita" }: RichContentProps) {
       blocks.push(
         <ol
           key={`ol-${blockKey++}`}
-          className={`my-4 list-decimal space-y-2 pl-6 text-ink/90 ${
+          className={`my-4 list-decimal space-y-2 break-words pl-6 text-ink/90 ${
             isOpini ? "font-serif text-[17px] leading-8" : "text-base leading-7"
           }`}
         >
@@ -166,7 +166,7 @@ export function RichContent({ content, variant = "berita" }: RichContentProps) {
     blocks.push(
       <p
         key={`p-${blockKey++}`}
-        className={`my-4 text-ink/90 ${
+        className={`my-4 break-words text-ink/90 ${
           isOpini
             ? "font-serif text-[17.5px] leading-[1.9]"
             : "text-[16px] leading-[1.8]"
@@ -177,5 +177,5 @@ export function RichContent({ content, variant = "berita" }: RichContentProps) {
     );
   }
 
-  return <div className="rich-content">{blocks}</div>;
+  return <div className="rich-content min-w-0 break-words">{blocks}</div>;
 }

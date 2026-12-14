@@ -38,6 +38,7 @@ export function ArticleEditorForm({
   const isEditing = Boolean(initialArticle);
   const isAdmin = userRole === "ADMIN";
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const errorRef = useRef<HTMLDivElement | null>(null);
 
   const [type, setType] = useState<ArticleType>(
     initialArticle?.type ?? "BERITA"
@@ -60,6 +61,13 @@ export function ArticleEditorForm({
 
   const categoryOptions =
     type === "BERITA" ? BERITA_CATEGORIES : OPINI_CATEGORIES;
+
+  function showError(msg: string) {
+    setError(msg);
+    requestAnimationFrame(() => {
+      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
 
   function handleTypeSwitch(nextType: ArticleType) {
     setType(nextType);
@@ -101,10 +109,38 @@ export function ArticleEditorForm({
     }, 0);
   }
 
+  function validateInputs(): string | null {
+    const t = title.trim();
+    const ex = excerpt.trim();
+    const ct = content.trim();
+    if (t.length < 5) return "Judul minimal 5 karakter.";
+    if (t.length > 180) return "Judul maksimal 180 karakter.";
+    if (ex.length < 10) return "Ringkasan singkat minimal 10 karakter.";
+    if (ex.length > 400) return "Ringkasan singkat maksimal 400 karakter.";
+    if (ct.length < 30) return "Isi tulisan minimal 30 karakter.";
+    if (ct.length > 40000) return "Isi tulisan maksimal 40.000 karakter.";
+    const trimmedCover = coverImage.trim();
+    if (
+      trimmedCover &&
+      !trimmedCover.startsWith("/") &&
+      !trimmedCover.startsWith("https://") &&
+      !trimmedCover.startsWith("http://")
+    ) {
+      return "URL gambar sampul harus diawali /, https://, atau http://.";
+    }
+    return null;
+  }
+
   async function submitWithStatus(
     targetStatus: "DRAFT" | "PENDING" | "PUBLISHED"
   ) {
     setError(null);
+    const clientError = validateInputs();
+    if (clientError) {
+      showError(clientError);
+      return;
+    }
+
     setSubmitting(targetStatus);
     try {
       const endpoint = isEditing
@@ -129,7 +165,7 @@ export function ArticleEditorForm({
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error || "Gagal menyimpan tulisan.");
+        showError(json.error || "Gagal menyimpan tulisan.");
         setSubmitting(null);
         return;
       }
@@ -137,7 +173,7 @@ export function ArticleEditorForm({
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Terjadi kesalahan jaringan saat menyimpan tulisan.");
+      showError("Terjadi kesalahan jaringan saat menyimpan tulisan.");
       setSubmitting(null);
     }
   }
@@ -154,7 +190,9 @@ export function ArticleEditorForm({
             Kembali ke Dashboard
           </Link>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            {isEditing ? "Edit Berita / Opini Pelajar" : "Tulis Berita / Opini Baru"}
+            {isEditing
+              ? "Edit Berita / Opini Pelajar"
+              : "Tulis Berita / Opini Baru"}
           </h1>
         </div>
 
@@ -179,10 +217,15 @@ export function ArticleEditorForm({
         </div>
       )}
 
-      <div className="space-y-6 rounded-3xl border border-line bg-white p-6 sm:p-8">
+      <div className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-8">
         {error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
-            {error}
+          <div
+            ref={errorRef}
+            role="alert"
+            className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+            <span>{error}</span>
           </div>
         )}
 
@@ -191,7 +234,7 @@ export function ArticleEditorForm({
           <label className="mb-2 block text-sm font-semibold text-ink">
             Jenis Tulisan
           </label>
-          <div className="grid grid-cols-2 gap-3 sm:max-w-md">
+          <div className="grid grid-cols-1 gap-2.5 sm:max-w-md sm:grid-cols-2 sm:gap-3">
             <button
               type="button"
               onClick={() => handleTypeSwitch("BERITA")}
@@ -221,9 +264,14 @@ export function ArticleEditorForm({
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-sm font-semibold text-ink">
-              Judul {type === "BERITA" ? "Berita" : "Opini"} *
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label className="text-sm font-semibold text-ink">
+                Judul {type === "BERITA" ? "Berita" : "Opini"} *
+              </label>
+              <span className="text-[11px] text-ink-muted">
+                {title.trim().length}/180 (min. 5)
+              </span>
+            </div>
             <input
               type="text"
               required
@@ -269,9 +317,14 @@ export function ArticleEditorForm({
           </div>
 
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-sm font-semibold text-ink">
-              Ringkasan Singkat (Excerpt) *
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label className="text-sm font-semibold text-ink">
+                Ringkasan Singkat (Excerpt) *
+              </label>
+              <span className="text-[11px] text-ink-muted">
+                {excerpt.trim().length}/400 (min. 10)
+              </span>
+            </div>
             <textarea
               rows={2}
               required
@@ -295,13 +348,13 @@ export function ArticleEditorForm({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-sm font-semibold text-ink">
-              Isi Tulisan (Mendukung format Markdown ringan) *
+              Isi Tulisan (Format Markdown ringan) *
             </label>
             <div className="inline-flex rounded-xl border border-line bg-canvas p-1">
               <button
                 type="button"
                 onClick={() => setEditorTab("write")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
                   editorTab === "write"
                     ? "bg-primary text-ink shadow-2xs"
                     : "text-ink-muted"
@@ -313,7 +366,7 @@ export function ArticleEditorForm({
               <button
                 type="button"
                 onClick={() => setEditorTab("preview")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
                   editorTab === "preview"
                     ? "bg-primary text-ink shadow-2xs"
                     : "text-ink-muted"
@@ -331,58 +384,61 @@ export function ArticleEditorForm({
                 <button
                   type="button"
                   onClick={() => insertSnippet("\n## Subjudul Bagian\n")}
-                  className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
+                  className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
                 >
                   H2 Judul
                 </button>
                 <button
                   type="button"
                   onClick={() => insertSnippet("\n### Subbagian\n")}
-                  className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
+                  className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
                 >
                   H3
                 </button>
                 <button
                   type="button"
                   onClick={() => insertSnippet("**teks tebal**")}
-                  className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
+                  className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
                 >
                   Tebal
                 </button>
                 <button
                   type="button"
                   onClick={() => insertSnippet("*teks miring*")}
-                  className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
+                  className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
                 >
                   Miring
                 </button>
                 <button
                   type="button"
                   onClick={() => insertSnippet('\n> "Kutipan penting..."\n')}
-                  className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
+                  className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
                 >
                   Kutipan
                 </button>
                 <button
                   type="button"
                   onClick={() => insertSnippet("\n- Poin pertama\n- Poin kedua\n")}
-                  className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
+                  className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs hover:bg-accent-soft"
                 >
                   Daftar Poin
                 </button>
               </div>
               <textarea
                 ref={textareaRef}
-                rows={14}
+                rows={12}
                 required
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Tuliskan isi berita atau esai opini pelajar di sini..."
                 className="w-full rounded-2xl border border-line-strong bg-white p-4 font-sans text-sm leading-relaxed text-ink outline-none focus:border-accent focus:ring-2 focus:ring-primary/30"
               />
+              <p className="text-right text-[11px] text-ink-muted">
+                {content.trim().length} karakter (minimal 30 karakter)
+              </p>
             </>
           ) : (
-            <div className="min-h-[280px] rounded-2xl border border-line bg-canvas p-6">
+            <div className="min-h-[280px] rounded-2xl border border-line bg-canvas p-5 sm:p-6">
               {content.trim() ? (
                 <RichContent
                   content={content}
@@ -409,12 +465,12 @@ export function ArticleEditorForm({
           </label>
         )}
 
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-5">
+        <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             disabled={submitting !== null}
             onClick={() => submitWithStatus("DRAFT")}
-            className="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-canvas disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-canvas disabled:opacity-60 sm:w-auto"
           >
             {submitting === "DRAFT" && (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -426,7 +482,7 @@ export function ArticleEditorForm({
             type="button"
             disabled={submitting !== null}
             onClick={() => submitWithStatus("PENDING")}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover disabled:opacity-60 sm:w-auto"
           >
             {submitting === "PENDING" ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -441,7 +497,7 @@ export function ArticleEditorForm({
               type="button"
               disabled={submitting !== null}
               onClick={() => submitWithStatus("PUBLISHED")}
-              className="inline-flex items-center gap-2 rounded-xl bg-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-dark-hover disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-dark-hover disabled:opacity-60 sm:w-auto"
             >
               {submitting === "PUBLISHED" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

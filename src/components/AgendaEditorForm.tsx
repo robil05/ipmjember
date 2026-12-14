@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ImageUploadField } from "@/components/ImageUploadField";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { AgendaRecord } from "@/db/schema";
@@ -30,6 +30,7 @@ export function AgendaEditorForm({
   const router = useRouter();
   const isEditing = Boolean(initialAgenda);
   const isAdmin = userRole === "ADMIN";
+  const errorRef = useRef<HTMLDivElement | null>(null);
 
   const [title, setTitle] = useState(initialAgenda?.title ?? "");
   const [category, setCategory] = useState(
@@ -64,10 +65,61 @@ export function AgendaEditorForm({
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  function showError(msg: string) {
+    setError(msg);
+    requestAnimationFrame(() => {
+      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
+  function validateInputs(): string | null {
+    const t = title.trim();
+    const loc = location.trim();
+    const org = organizer.trim();
+    const desc = description.trim();
+    const tm = timeText.trim();
+
+    if (t.length < 5) return "Nama agenda minimal 5 karakter.";
+    if (t.length > 180) return "Nama agenda maksimal 180 karakter.";
+    if (org.length < 3) return "Penyelenggara wajib diisi minimal 3 karakter.";
+    if (!startDate.trim()) return "Tanggal mulai kegiatan wajib dipilih.";
+    if (endDate.trim() && endDate < startDate) {
+      return "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.";
+    }
+    if (tm.length < 2) return "Waktu pelaksanaan wajib diisi.";
+    if (loc.length < 3) return "Lokasi kegiatan wajib diisi minimal 3 karakter.";
+    const regUrl = registrationUrl.trim();
+    if (
+      regUrl &&
+      !regUrl.startsWith("https://") &&
+      !regUrl.startsWith("http://")
+    ) {
+      return "Tautan pendaftaran harus diawali https:// atau http://.";
+    }
+    const cov = coverImage.trim();
+    if (
+      cov &&
+      !cov.startsWith("/") &&
+      !cov.startsWith("https://") &&
+      !cov.startsWith("http://")
+    ) {
+      return "URL poster/banner harus diawali /, https://, atau http://.";
+    }
+    if (desc.length < 15) return "Deskripsi kegiatan minimal 15 karakter.";
+    if (desc.length > 15000) return "Deskripsi kegiatan maksimal 15.000 karakter.";
+    return null;
+  }
+
   async function submitWithStatus(
     targetStatus: "DRAFT" | "PENDING" | "PUBLISHED"
   ) {
     setError(null);
+    const clientError = validateInputs();
+    if (clientError) {
+      showError(clientError);
+      return;
+    }
+
     setSubmitting(targetStatus);
     try {
       const endpoint = isEditing
@@ -95,7 +147,7 @@ export function AgendaEditorForm({
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error || "Gagal menyimpan agenda kegiatan.");
+        showError(json.error || "Gagal menyimpan agenda kegiatan.");
         setSubmitting(null);
         return;
       }
@@ -103,7 +155,7 @@ export function AgendaEditorForm({
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Terjadi kesalahan jaringan saat menyimpan agenda.");
+      showError("Terjadi kesalahan jaringan saat menyimpan agenda.");
       setSubmitting(null);
     }
   }
@@ -145,18 +197,28 @@ export function AgendaEditorForm({
         </div>
       )}
 
-      <div className="space-y-5 rounded-3xl border border-line bg-white p-6 sm:p-8">
+      <div className="space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-8">
         {error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
-            {error}
+          <div
+            ref={errorRef}
+            role="alert"
+            className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+            <span>{error}</span>
           </div>
         )}
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-sm font-semibold text-ink">
-              Nama Agenda / Kegiatan *
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label className="text-sm font-semibold text-ink">
+                Nama Agenda / Kegiatan *
+              </label>
+              <span className="text-[11px] text-ink-muted">
+                {title.trim().length}/180 (min. 5)
+              </span>
+            </div>
             <input
               type="text"
               required
@@ -217,6 +279,7 @@ export function AgendaEditorForm({
             </label>
             <input
               type="date"
+              min={startDate || undefined}
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
               className="w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent"
@@ -286,9 +349,14 @@ export function AgendaEditorForm({
           </div>
 
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-sm font-semibold text-ink">
-              Deskripsi &amp; Ketentuan Peserta *
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label className="text-sm font-semibold text-ink">
+                Deskripsi &amp; Ketentuan Peserta *
+              </label>
+              <span className="text-[11px] text-ink-muted">
+                {description.trim().length} karakter (min. 15)
+              </span>
+            </div>
             <textarea
               rows={7}
               required
@@ -300,12 +368,12 @@ export function AgendaEditorForm({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-5">
+        <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             disabled={submitting !== null}
             onClick={() => submitWithStatus("DRAFT")}
-            className="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-canvas disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-canvas disabled:opacity-60 sm:w-auto"
           >
             {submitting === "DRAFT" && (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -317,7 +385,7 @@ export function AgendaEditorForm({
             type="button"
             disabled={submitting !== null}
             onClick={() => submitWithStatus("PENDING")}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover disabled:opacity-60 sm:w-auto"
           >
             {submitting === "PENDING" ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -332,7 +400,7 @@ export function AgendaEditorForm({
               type="button"
               disabled={submitting !== null}
               onClick={() => submitWithStatus("PUBLISHED")}
-              className="inline-flex items-center gap-2 rounded-xl bg-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-dark-hover disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-dark-hover disabled:opacity-60 sm:w-auto"
             >
               {submitting === "PUBLISHED" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

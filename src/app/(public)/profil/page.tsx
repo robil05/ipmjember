@@ -14,7 +14,11 @@ import {
 import Link from "next/link";
 import { db } from "@/db";
 import { orgProfile, users } from "@/db/schema";
-import { BIDANG_DETAILS } from "@/lib/constants";
+import {
+  BIDANG_DETAILS,
+  PENGURUS_HARIAN_ROLES,
+  normalizeBidangName,
+} from "@/lib/constants";
 import { getInitials } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +26,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Profil PD IPM Kabupaten Jember",
   description:
-    "Visi, misi, sejarah singkat, 8 bidang gerakan, dan struktur pimpinan Pimpinan Daerah Ikatan Pelajar Muhammadiyah Kabupaten Jember.",
+    "Visi, misi, sejarah singkat, bidang pengurus harian, 10 bidang gerakan, dan struktur pimpinan Pimpinan Daerah Ikatan Pelajar Muhammadiyah Kabupaten Jember.",
 };
 
 export default async function ProfilPage() {
@@ -46,7 +50,7 @@ export default async function ProfilPage() {
   return (
     <div className="pb-16">
       {/* Header - Clean Editorial Warm White */}
-      <section className="relative overflow-hidden border-b border-line bg-canvas-warm py-14 text-ink">
+      <section className="relative overflow-hidden border-b border-line bg-canvas-warm py-10 text-ink sm:py-14">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -140,29 +144,67 @@ export default async function ProfilPage() {
         </div>
       </section>
 
-      {/* 8 Bidang */}
+      {/* Bidang Pengurus Harian & 10 Bidang Gerakan */}
       <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-accent uppercase">
           <Layers className="h-4 w-4" />
-          Struktur Program
+          Struktur Organisasi &amp; Program
         </div>
         <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-          8 Bidang Gerakan PD IPM Jember
+          Bidang Pengurus Harian &amp; 10 Bidang Gerakan
         </h2>
 
-        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-7 rounded-2xl border border-amber-200/80 bg-accent-soft p-5 sm:p-6">
+          <span className="inline-flex rounded-full border border-amber-200 bg-white px-3 py-1 text-[11px] font-bold tracking-wider text-accent-hover uppercase">
+            Pengurus Harian
+          </span>
+          <h3 className="mt-2.5 text-lg font-extrabold text-ink sm:text-xl">
+            Bidang Pengurus Harian
+          </h3>
+          <p className="mt-1 text-sm text-ink-muted">
+            Unsur pimpinan inti pengarah kebijakan, administrasi, dan tata
+            kelola keuangan PD IPM Kabupaten Jember.
+          </p>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {PENGURUS_HARIAN_ROLES.map((roleName, idx) => (
+              <div
+                key={roleName}
+                className="flex min-w-0 items-center gap-3 rounded-xl border border-amber-200/80 bg-white px-4 py-3"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-extrabold text-ink">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <span className="min-w-0 break-words text-sm font-bold text-ink">
+                  {roleName}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-lg font-extrabold text-ink sm:text-xl">
+            10 Bidang Gerakan PD IPM Jember
+          </h3>
+          <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-accent-hover">
+            10 Bidang
+          </span>
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {BIDANG_DETAILS.map((b) => (
             <div
               key={b.name}
-              className="rounded-2xl border border-line bg-white p-5 transition hover:border-amber-300"
+              className="min-w-0 rounded-2xl border border-line bg-white p-5 transition hover:border-amber-300"
             >
               <span className="inline-flex rounded-lg bg-primary-soft px-2.5 py-1 text-xs font-bold text-accent-hover">
                 {b.name}
               </span>
-              <h3 className="mt-3 text-base font-bold text-ink">
+              <h4 className="mt-3 break-words text-base font-bold text-ink">
                 {b.fullName}
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+              </h4>
+              <p className="mt-2 break-words text-xs leading-relaxed text-ink-muted">
                 {b.summary}
               </p>
             </div>
@@ -195,6 +237,7 @@ export default async function ProfilPage() {
                 <img
                   src={leader.image}
                   alt={leader.name}
+                  referrerPolicy="no-referrer"
                   className="mx-auto h-20 w-20 rounded-full object-cover ring-4 ring-primary-soft"
                 />
               ) : (
@@ -209,8 +252,10 @@ export default async function ProfilPage() {
               <p className="mt-1 text-xs font-bold text-accent">
                 {leader.jabatan || "Pimpinan Daerah"}
               </p>
-              {leader.bidang && (
-                <p className="mt-1 text-xs text-ink-muted">{leader.bidang}</p>
+              {normalizeBidangName(leader.bidang) && (
+                <p className="mt-1 break-words text-xs text-ink-muted">
+                  {normalizeBidangName(leader.bidang)}
+                </p>
               )}
               {leader.instagram && (
                 <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-canvas px-3 py-1 text-[11px] font-medium text-ink-muted">
@@ -232,41 +277,49 @@ export default async function ProfilPage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4">
               <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-ink-muted uppercase">
                   Alamat
                 </p>
-                <p className="mt-1 text-sm text-ink">{profile?.address}</p>
+                <p className="mt-1 break-words text-sm text-ink">
+                  {profile?.address}
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4">
               <Mail className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-ink-muted uppercase">
                   Email
                 </p>
-                <p className="mt-1 text-sm text-ink">{profile?.email}</p>
+                <p className="mt-1 break-all text-sm text-ink sm:break-words">
+                  {profile?.email}
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4">
               <Phone className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-ink-muted uppercase">
                   WhatsApp / Telepon
                 </p>
-                <p className="mt-1 text-sm text-ink">{profile?.phone}</p>
+                <p className="mt-1 break-words text-sm text-ink">
+                  {profile?.phone}
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4">
               <PlayCircle className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-ink-muted uppercase">
                   Media Sosial
                 </p>
-                <p className="mt-1 text-sm text-ink">
+                <p className="mt-1 break-words text-sm text-ink">
                   IG: {profile?.instagram}
                 </p>
-                <p className="text-xs text-ink-muted">YT: {profile?.youtube}</p>
+                <p className="break-words text-xs text-ink-muted">
+                  YT: {profile?.youtube}
+                </p>
               </div>
             </div>
           </div>

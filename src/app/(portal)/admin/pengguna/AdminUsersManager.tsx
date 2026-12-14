@@ -3,14 +3,20 @@
 import {
   CheckCircle2,
   Loader2,
+  Search,
   ShieldAlert,
   UserPlus,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { RoleBadge } from "@/components/RoleBadge";
 import type { UserRecord } from "@/db/schema";
-import { BIDANG_OPTIONS, type UserRole } from "@/lib/constants";
+import {
+  BIDANG_OPTIONS,
+  PENGURUS_HARIAN_ROLES,
+  normalizeBidangName,
+  type UserRole,
+} from "@/lib/constants";
 import { getInitials } from "@/lib/utils";
 
 interface EnrichedUser extends UserRecord {
@@ -28,8 +34,11 @@ export function AdminUsersManager({
   initialUsers,
 }: AdminUsersManagerProps) {
   const router = useRouter();
+  const feedbackRef = useRef<HTMLDivElement | null>(null);
   const [usersList, setUsersList] = useState(initialUsers);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState<"ALL" | UserRole>("ALL");
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     text: string;
@@ -44,6 +53,16 @@ export function AdminUsersManager({
   const [asalPimpinan, setAsalPimpinan] = useState("PD IPM Kabupaten Jember");
   const [showInLeadership, setShowInLeadership] = useState(true);
   const [creating, setCreating] = useState(false);
+
+  function showFeedback(next: { type: "success" | "error"; text: string }) {
+    setFeedback(next);
+    requestAnimationFrame(() => {
+      feedbackRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    });
+  }
 
   async function handleInviteSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -65,7 +84,7 @@ export function AdminUsersManager({
       });
       const json = await res.json();
       if (!res.ok) {
-        setFeedback({
+        showFeedback({
           type: "error",
           text: json.error || "Gagal mendaftarkan akun.",
         });
@@ -75,14 +94,14 @@ export function AdminUsersManager({
         setName("");
         setJabatan("");
         setBidang("");
-        setFeedback({
+        showFeedback({
           type: "success",
           text: `Akun Google ${json.user.email} berhasil didaftarkan sebagai ${json.user.role}.`,
         });
         router.refresh();
       }
     } catch {
-      setFeedback({
+      showFeedback({
         type: "error",
         text: "Terjadi kesalahan jaringan saat mendaftarkan pengguna.",
       });
@@ -98,6 +117,7 @@ export function AdminUsersManager({
       isActive: boolean;
       showInLeadership: boolean;
       jabatan: string;
+      bidang: string;
     }>
   ) {
     setBusyId(id);
@@ -110,7 +130,7 @@ export function AdminUsersManager({
       });
       const json = await res.json();
       if (!res.ok) {
-        setFeedback({
+        showFeedback({
           type: "error",
           text: json.error || "Gagal memperbarui akun pengguna.",
         });
@@ -118,14 +138,14 @@ export function AdminUsersManager({
         setUsersList((prev) =>
           prev.map((u) => (u.id === id ? { ...u, ...json.user } : u))
         );
-        setFeedback({
+        showFeedback({
           type: "success",
           text: `Data akun ${json.user.name} diperbarui.`,
         });
         router.refresh();
       }
     } catch {
-      setFeedback({
+      showFeedback({
         type: "error",
         text: "Terjadi kesalahan saat memperbarui data pengguna.",
       });
@@ -133,6 +153,16 @@ export function AdminUsersManager({
       setBusyId(null);
     }
   }
+
+  const q = searchQuery.trim().toLowerCase();
+  const filteredUsers = usersList.filter((u) => {
+    if (roleFilter !== "ALL" && u.role !== roleFilter) return false;
+    if (q) {
+      const hay = `${u.name} ${u.email} ${u.jabatan || ""} ${normalizeBidangName(u.bidang)}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 
   return (
     <div className="space-y-6">
@@ -149,6 +179,8 @@ export function AdminUsersManager({
 
       {feedback && (
         <div
+          ref={feedbackRef}
+          role="status"
           className={`flex items-center gap-2.5 rounded-2xl border p-4 text-sm font-semibold ${
             feedback.type === "success"
               ? "border-emerald-200 bg-emerald-50 text-emerald-800"
@@ -160,14 +192,14 @@ export function AdminUsersManager({
           ) : (
             <ShieldAlert className="h-4 w-4 shrink-0 text-red-600" />
           )}
-          {feedback.text}
+          <span>{feedback.text}</span>
         </div>
       )}
 
       {/* Pre-register Google User */}
       <form
         onSubmit={handleInviteSubmit}
-        className="space-y-4 rounded-3xl border border-line bg-white p-6"
+        className="space-y-4 rounded-3xl border border-line bg-white p-5 sm:p-6"
       >
         <h2 className="flex items-center gap-2 text-base font-extrabold text-ink">
           <UserPlus className="h-5 w-5 text-accent" />
@@ -225,9 +257,15 @@ export function AdminUsersManager({
               type="text"
               value={jabatan}
               onChange={(e) => setJabatan(e.target.value)}
-              placeholder="Misal: Ketua Bidang KDI"
+              list="admin-jabatan-suggestions"
+              placeholder="Misal: Ketua Umum / Bendahara 1 / Ketua Bidang KDI"
               className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-sm text-ink outline-none focus:border-accent"
             />
+            <datalist id="admin-jabatan-suggestions">
+              {PENGURUS_HARIAN_ROLES.map((r) => (
+                <option key={r} value={r} />
+              ))}
+            </datalist>
           </div>
 
           <div>
@@ -261,7 +299,7 @@ export function AdminUsersManager({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex items-center gap-2 text-xs font-semibold text-ink">
             <input
               type="checkbox"
@@ -275,7 +313,7 @@ export function AdminUsersManager({
           <button
             type="submit"
             disabled={creating}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-ink hover:bg-primary-hover disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-ink hover:bg-primary-hover disabled:opacity-60 sm:w-auto"
           >
             {creating ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -287,88 +325,146 @@ export function AdminUsersManager({
         </div>
       </form>
 
+      {/* Search & Filter */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari nama, email, atau jabatan..."
+            className="w-full rounded-xl border border-line-strong bg-canvas py-2 pr-4 pl-10 text-sm text-ink outline-none focus:border-accent focus:bg-white"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {(["ALL", "USER", "ADMIN"] as const).map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setRoleFilter(r)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                roleFilter === r
+                  ? "bg-dark text-white"
+                  : "bg-canvas text-ink-muted hover:bg-zinc-200/70 hover:text-ink"
+              }`}
+            >
+              {r === "ALL" ? `Semua (${usersList.length})` : r}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Users List */}
       <div className="space-y-3">
-        {usersList.map((u) => (
-          <div
-            key={u.id}
-            className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-center"
-          >
-            <div className="flex min-w-0 items-center gap-3.5">
-              {u.image ? (
-                <img
-                  src={u.image}
-                  alt={u.name}
-                  className="h-11 w-11 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-dark text-xs font-bold text-primary">
-                  {getInitials(u.name)}
-                </div>
-              )}
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-sm font-bold text-ink">
-                    {u.name}
+        {filteredUsers.length > 0 ? (
+          filteredUsers.map((u) => (
+            <div
+              key={u.id}
+              className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-white p-4 lg:flex-row lg:items-center"
+            >
+              <div className="flex min-w-0 items-center gap-3.5">
+                {u.image ? (
+                  <img
+                    src={u.image}
+                    alt={u.name}
+                    referrerPolicy="no-referrer"
+                    className="h-11 w-11 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-dark text-xs font-bold text-primary">
+                    {getInitials(u.name)}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="truncate text-sm font-bold text-ink">
+                      {u.name}
+                    </p>
+                    <RoleBadge role={u.role} />
+                    {!u.isActive && (
+                      <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
+                        Nonaktif
+                      </span>
+                    )}
+                  </div>
+                  <p className="truncate text-xs text-ink-muted">
+                    {u.email} • {u.jabatan || "Tanpa jabatan"}
+                    {normalizeBidangName(u.bidang)
+                      ? ` • ${normalizeBidangName(u.bidang)}`
+                      : ""}{" "}
+                    • {u.articleCount} tulisan, {u.agendaCount} agenda
                   </p>
-                  <RoleBadge role={u.role} />
-                  {!u.isActive && (
-                    <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
-                      Nonaktif
-                    </span>
-                  )}
                 </div>
-                <p className="truncate text-xs text-ink-muted">
-                  {u.email} • {u.jabatan || "Tanpa jabatan"} •{" "}
-                  {u.articleCount} tulisan, {u.agendaCount} agenda
-                </p>
               </div>
-            </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <select
-                value={u.role}
-                disabled={busyId === u.id}
-                onChange={(e) =>
-                  updateUser(u.id, { role: e.target.value as UserRole })
-                }
-                aria-label={`Ubah peran ${u.name}`}
-                className="rounded-xl border border-line-strong bg-canvas px-3 py-1.5 text-xs font-semibold text-ink outline-none focus:border-accent"
-              >
-                <option value="USER">USER</option>
-                <option value="ADMIN">ADMIN</option>
-              </select>
-
-              <label className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink">
-                <input
-                  type="checkbox"
-                  checked={u.showInLeadership}
+              <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+                <select
+                  value={u.role}
                   disabled={busyId === u.id}
                   onChange={(e) =>
-                    updateUser(u.id, { showInLeadership: e.target.checked })
+                    updateUser(u.id, { role: e.target.value as UserRole })
                   }
-                  className="h-3.5 w-3.5 accent-accent"
-                />
-                Struktur Profil
-              </label>
-
-              {u.id !== currentUserId && (
-                <button
-                  type="button"
-                  disabled={busyId === u.id}
-                  onClick={() => updateUser(u.id, { isActive: !u.isActive })}
-                  className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                    u.isActive
-                      ? "border-red-200 bg-white text-red-600 hover:bg-red-50"
-                      : "border-primary bg-primary text-ink hover:bg-primary-hover"
-                  }`}
+                  aria-label={`Ubah peran ${u.name}`}
+                  className="rounded-xl border border-line-strong bg-canvas px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-accent"
                 >
-                  {u.isActive ? "Nonaktifkan" : "Aktifkan"}
-                </button>
-              )}
+                  <option value="USER">USER</option>
+                  <option value="ADMIN">ADMIN</option>
+                </select>
+
+                <select
+                  value={normalizeBidangName(u.bidang)}
+                  disabled={busyId === u.id}
+                  onChange={(e) =>
+                    updateUser(u.id, { bidang: e.target.value })
+                  }
+                  aria-label={`Ubah bidang ${u.name}`}
+                  className="w-full rounded-xl border border-line-strong bg-canvas px-3 py-2 text-xs font-medium text-ink outline-none focus:border-accent sm:w-auto sm:max-w-[220px]"
+                >
+                  <option value="">Tanpa Bidang</option>
+                  {BIDANG_OPTIONS.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
+
+                <label className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    checked={u.showInLeadership}
+                    disabled={busyId === u.id}
+                    onChange={(e) =>
+                      updateUser(u.id, { showInLeadership: e.target.checked })
+                    }
+                    className="h-3.5 w-3.5 accent-accent"
+                  />
+                  Struktur Profil
+                </label>
+
+                {u.id !== currentUserId && (
+                  <button
+                    type="button"
+                    disabled={busyId === u.id}
+                    onClick={() => updateUser(u.id, { isActive: !u.isActive })}
+                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                      u.isActive
+                        ? "border-red-200 bg-white text-red-600 hover:bg-red-50"
+                        : "border-primary bg-primary text-ink hover:bg-primary-hover"
+                    }`}
+                  >
+                    {u.isActive ? "Nonaktifkan" : "Aktifkan"}
+                  </button>
+                )}
+              </div>
             </div>
+          ))
+        ) : (
+          <div className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-ink-muted">
+            Tidak ada pengguna yang cocok dengan filter pencarian.
           </div>
-        ))}
+        )}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { CheckCircle2, Loader2, Save, ShieldAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { OrgProfileRecord } from "@/db/schema";
 
 export function OrgProfileForm({
@@ -11,6 +11,7 @@ export function OrgProfileForm({
   initialProfile: OrgProfileRecord | null;
 }) {
   const router = useRouter();
+  const feedbackRef = useRef<HTMLDivElement | null>(null);
   const [name, setName] = useState(
     initialProfile?.name ??
       "Pimpinan Daerah Ikatan Pelajar Muhammadiyah Kabupaten Jember"
@@ -47,6 +48,16 @@ export function OrgProfileForm({
     text: string;
   } | null>(null);
 
+  function showFeedback(next: { type: "success" | "error"; text: string }) {
+    setFeedback(next);
+    requestAnimationFrame(() => {
+      feedbackRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    });
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -73,19 +84,19 @@ export function OrgProfileForm({
       });
       const json = await res.json();
       if (!res.ok) {
-        setFeedback({
+        showFeedback({
           type: "error",
           text: json.error || "Gagal menyimpan profil organisasi.",
         });
       } else {
-        setFeedback({
+        showFeedback({
           type: "success",
           text: "Profil organisasi PD IPM Kabupaten Jember berhasil diperbarui.",
         });
         router.refresh();
       }
     } catch {
-      setFeedback({
+      showFeedback({
         type: "error",
         text: "Terjadi kesalahan jaringan saat menyimpan.",
       });
@@ -108,10 +119,12 @@ export function OrgProfileForm({
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-5 rounded-3xl border border-line bg-white p-6 sm:p-8"
+        className="space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-8"
       >
         {feedback && (
           <div
+            ref={feedbackRef}
+            role="status"
             className={`flex items-center gap-2.5 rounded-2xl border p-4 text-sm font-semibold ${
               feedback.type === "success"
                 ? "border-emerald-200 bg-emerald-50 text-emerald-800"
@@ -123,7 +136,7 @@ export function OrgProfileForm({
             ) : (
               <ShieldAlert className="h-4 w-4 shrink-0 text-red-600" />
             )}
-            {feedback.text}
+            <span>{feedback.text}</span>
           </div>
         )}
 
@@ -300,7 +313,7 @@ export function OrgProfileForm({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-ink hover:bg-primary-hover disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-ink hover:bg-primary-hover disabled:opacity-60 sm:w-auto"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
-import { normalizeUserRole } from "@/lib/constants";
+import { normalizeBidangName, normalizeUserRole } from "@/lib/constants";
 import { adminUserUpdateSchema, getFirstZodError } from "@/lib/validation";
 
 export async function PATCH(
@@ -83,7 +83,7 @@ export async function PATCH(
             : existing.jabatan,
         bidang:
           data.bidang !== undefined
-            ? data.bidang?.trim() || null
+            ? normalizeBidangName(data.bidang) || null
             : existing.bidang,
         asalPimpinan:
           data.asalPimpinan !== undefined
@@ -111,7 +111,11 @@ export async function PATCH(
 
     return NextResponse.json({
       user: updated
-        ? { ...updated, role: normalizeUserRole(updated.role) }
+        ? {
+            ...updated,
+            role: normalizeUserRole(updated.role),
+            bidang: normalizeBidangName(updated.bidang) || null,
+          }
         : updated,
     });
   } catch (error) {

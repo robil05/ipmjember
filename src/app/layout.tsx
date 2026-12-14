@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { AuthSessionProvider } from "@/components/providers/SessionProvider";
@@ -15,6 +15,12 @@ const lora = Lora({
   variable: "--font-lora",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#FFFDF5",
+};
 
 export const metadata: Metadata = {
   title: {
@@ -35,7 +41,7 @@ export default function RootLayout({
       lang="id"
       className={`${plusJakarta.variable} ${lora.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-canvas text-ink">
+      <body className="min-h-full flex flex-col overflow-x-clip bg-canvas text-ink">
         <AuthSessionProvider>{children}</AuthSessionProvider>
       </body>
     </html>

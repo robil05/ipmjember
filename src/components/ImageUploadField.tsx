@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus, Loader2, Sparkles, X } from "lucide-react";
+import { AlertTriangle, ImagePlus, Loader2, Sparkles, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { COVER_PRESETS } from "@/lib/constants";
 
@@ -22,6 +22,9 @@ export function ImageUploadField({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
+
+  const previewBroken = Boolean(value && brokenUrl === value);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -40,6 +43,7 @@ export function ImageUploadField({
       if (!res.ok) {
         setError(json.error || "Gagal mengunggah gambar.");
       } else {
+        setBrokenUrl(null);
         onChange(json.url);
       }
     } catch {
@@ -58,7 +62,10 @@ export function ImageUploadField({
         <input
           type="text"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            setError(null);
+            onChange(e.target.value);
+          }}
           placeholder="/images/banner-rakerda.svg atau https://..."
           className="flex-1 rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-primary/30"
         />
@@ -75,7 +82,7 @@ export function ImageUploadField({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={uploading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover disabled:opacity-60 sm:w-auto"
             >
               {uploading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -89,8 +96,11 @@ export function ImageUploadField({
         {value && (
           <button
             type="button"
-            onClick={() => onChange("")}
-            className="inline-flex items-center justify-center gap-1 rounded-xl border border-line bg-canvas px-3 py-2.5 text-xs font-semibold text-ink-muted hover:bg-zinc-200"
+            onClick={() => {
+              setBrokenUrl(null);
+              onChange("");
+            }}
+            className="inline-flex w-full items-center justify-center gap-1 rounded-xl border border-line bg-canvas px-3 py-2.5 text-xs font-semibold text-ink-muted hover:bg-zinc-200 sm:w-auto"
             title="Hapus gambar"
           >
             <X className="h-4 w-4" />
@@ -99,9 +109,7 @@ export function ImageUploadField({
         )}
       </div>
 
-      {error && (
-        <p className="text-xs font-semibold text-red-600">{error}</p>
-      )}
+      {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
 
       {showPresets && (
         <div className="space-y-1.5">
@@ -114,8 +122,11 @@ export function ImageUploadField({
               <button
                 key={preset.url}
                 type="button"
-                onClick={() => onChange(preset.url)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                onClick={() => {
+                  setBrokenUrl(null);
+                  onChange(preset.url);
+                }}
+                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                   value === preset.url
                     ? "border-dark bg-primary text-ink"
                     : "border-line bg-white text-ink-muted hover:border-primary hover:text-ink"
@@ -130,11 +141,24 @@ export function ImageUploadField({
 
       {value && (
         <div className="overflow-hidden rounded-xl border border-line bg-canvas">
-          <img
-            src={value}
-            alt="Pratinjau gambar sampul"
-            className="h-44 w-full object-cover"
-          />
+          {previewBroken ? (
+            <div className="flex items-center gap-2.5 p-4 text-xs font-medium text-red-700">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-red-600" />
+              <span>
+                Gambar tidak dapat dimuat dari tautan ini. Periksa kembali URL
+                atau unggah ulang gambar.
+              </span>
+            </div>
+          ) : (
+            <img
+              src={value}
+              alt="Pratinjau gambar sampul"
+              referrerPolicy="no-referrer"
+              onError={() => setBrokenUrl(value)}
+              onLoad={() => setBrokenUrl(null)}
+              className="h-44 w-full object-cover"
+            />
+          )}
         </div>
       )}
     </div>

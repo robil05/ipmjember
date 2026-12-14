@@ -1,11 +1,50 @@
+import { eq } from "drizzle-orm";
 import { AtSign, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
+import { db } from "@/db";
+import { orgProfile } from "@/db/schema";
 
-export function Footer() {
+const FALLBACK_CONTACT = {
+  address:
+    "Gedung Dakwah Muhammadiyah, Jl. Bondoyudo No. 11, Patrang, Jember",
+  email: "sekretariat@ipmjember.or.id",
+  phone: "+62 852-3400-1961",
+  instagram: "@pdipmjember",
+};
+
+export async function Footer() {
+  let profile: {
+    address: string;
+    email: string;
+    phone: string;
+    instagram: string;
+  } | null = null;
+
+  try {
+    const [row] = await db
+      .select({
+        address: orgProfile.address,
+        email: orgProfile.email,
+        phone: orgProfile.phone,
+        instagram: orgProfile.instagram,
+      })
+      .from(orgProfile)
+      .where(eq(orgProfile.id, "pd-ipm-jember"))
+      .limit(1);
+    if (row) profile = row;
+  } catch {
+    profile = null;
+  }
+
+  const address = profile?.address || FALLBACK_CONTACT.address;
+  const email = profile?.email || FALLBACK_CONTACT.email;
+  const phone = profile?.phone || FALLBACK_CONTACT.phone;
+  const instagram = profile?.instagram || FALLBACK_CONTACT.instagram;
+
   return (
     <footer className="mt-auto border-t-4 border-primary bg-dark text-zinc-200">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <BrandLogo dark subtitle="Ikatan Pelajar Muhammadiyah" />
@@ -88,29 +127,28 @@ export function Footer() {
               <ul className="mt-4 space-y-3 text-sm text-zinc-300">
                 <li className="flex items-start gap-2">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <span>
-                    Gedung Dakwah Muhammadiyah, Jl. Bondoyudo No. 11, Patrang,
-                    Jember
+                  <span className="min-w-0 break-words">{address}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <span className="min-w-0 break-all sm:break-words">
+                    {email}
                   </span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 shrink-0 text-primary" />
-                  <span>sekretariat@ipmjember.or.id</span>
+                <li className="flex items-start gap-2">
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <span className="min-w-0 break-words">{phone}</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 shrink-0 text-primary" />
-                  <span>+62 852-3400-1961</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <AtSign className="h-4 w-4 shrink-0 text-primary" />
-                  <span>@pdipmjember</span>
+                <li className="flex items-start gap-2">
+                  <AtSign className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <span className="min-w-0 break-words">{instagram}</span>
                 </li>
               </ul>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-zinc-400 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs text-zinc-400 sm:flex-row sm:text-left">
           <p>
             © {new Date().getFullYear()} Pimpinan Daerah Ikatan Pelajar
             Muhammadiyah Kabupaten Jember.

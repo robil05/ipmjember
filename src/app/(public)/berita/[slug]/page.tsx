@@ -146,7 +146,7 @@ export default async function BeritaDetailPage({
           />
         </div>
 
-        <div className="p-6 sm:p-10">
+        <div className="p-5 sm:p-10">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="rounded-full bg-primary px-3.5 py-1 text-xs font-extrabold text-ink">
               {article.category}
@@ -154,11 +154,11 @@ export default async function BeritaDetailPage({
             <ShareButton title={article.title} />
           </div>
 
-          <h1 className="mt-4 text-2xl font-extrabold leading-tight text-ink sm:text-4xl">
+          <h1 className="mt-4 break-words text-2xl font-extrabold leading-tight text-ink sm:text-4xl">
             {article.title}
           </h1>
 
-          <p className="mt-3 text-base leading-relaxed text-ink-muted sm:text-lg">
+          <p className="mt-3 break-words text-base leading-relaxed text-ink-muted sm:text-lg">
             {article.excerpt}
           </p>
 
@@ -177,7 +177,7 @@ export default async function BeritaDetailPage({
             </span>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6 max-w-3xl">
             <RichContent content={article.content} variant="berita" />
           </div>
 
@@ -187,7 +187,7 @@ export default async function BeritaDetailPage({
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="rounded-lg bg-canvas px-2.5 py-1 text-xs font-medium text-ink-muted"
+                  className="break-words rounded-lg bg-canvas px-2.5 py-1 text-xs font-medium text-ink-muted"
                 >
                   #{t}
                 </span>
@@ -201,6 +201,7 @@ export default async function BeritaDetailPage({
                 <img
                   src={article.author.image}
                   alt={article.author.name}
+                  referrerPolicy="no-referrer"
                   className="h-14 w-14 shrink-0 rounded-full object-cover"
                 />
               ) : (
@@ -214,19 +215,19 @@ export default async function BeritaDetailPage({
                 </p>
                 <Link
                   href={`/penulis/${article.author.id}`}
-                  className="text-base font-bold text-ink hover:text-accent"
+                  className="block truncate text-base font-bold text-ink hover:text-accent"
                 >
                   {article.author.name}
                 </Link>
                 {article.author.jabatan && (
-                  <p className="text-xs font-bold text-accent">
+                  <p className="truncate text-xs font-bold text-accent">
                     {article.author.jabatan}
                   </p>
                 )}
               </div>
               <Link
                 href={`/penulis/${article.author.id}`}
-                className="shrink-0 rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-primary hover:bg-accent-soft"
+                className="w-full shrink-0 rounded-xl border border-line bg-white px-4 py-2 text-center text-xs font-bold text-ink hover:border-primary hover:bg-accent-soft sm:w-auto"
               >
                 Profil Penulis
               </Link>

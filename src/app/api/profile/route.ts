@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { agendas, articles, users } from "@/db/schema";
 import { requireAuth } from "@/lib/auth";
+import { normalizeBidangName, normalizeUserRole } from "@/lib/constants";
 import { getFirstZodError, profileUpdateSchema } from "@/lib/validation";
 
 export async function GET() {
@@ -75,7 +76,7 @@ export async function PATCH(request: NextRequest) {
             : auth.user.jabatan,
         bidang:
           data.bidang !== undefined
-            ? data.bidang?.trim() || null
+            ? normalizeBidangName(data.bidang) || null
             : auth.user.bidang,
         asalPimpinan:
           data.asalPimpinan !== undefined
@@ -105,7 +106,15 @@ export async function PATCH(request: NextRequest) {
       .where(eq(users.id, auth.user.id))
       .limit(1);
 
-    return NextResponse.json({ user: updated });
+    return NextResponse.json({
+      user: updated
+        ? {
+            ...updated,
+            role: normalizeUserRole(updated.role),
+            bidang: normalizeBidangName(updated.bidang) || null,
+          }
+        : updated,
+    });
   } catch (error) {
     console.error("PATCH /api/profile error:", error);
     return NextResponse.json(

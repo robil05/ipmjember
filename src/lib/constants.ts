@@ -6,66 +6,98 @@ export function normalizeUserRole(role?: string | null): UserRole {
   return role === "ADMIN" ? "ADMIN" : "USER";
 }
 
-export const BIDANG_OPTIONS = [
-  "Pimpinan Harian",
-  "Bidang Perkaderan",
-  "Bidang Pengkajian Ilmu Pengetahuan (PIP)",
-  "Bidang Kajian Dakwah Islam (KDI)",
-  "Bidang Apresiasi Seni, Budaya, dan Olahraga (ASBO)",
-  "Bidang Advokasi dan Kebijakan Publik",
-  "Bidang Ipmawati",
-  "Bidang Lingkungan Hidup",
-  "Bidang Pengembangan Kreativitas dan Kewirausahaan (PKK)",
+export const PENGURUS_HARIAN_ROLES = [
+  "Ketua Umum",
+  "Sekretaris Umum",
+  "Bendahara Umum",
+  "Bendahara 1",
 ] as const;
 
+export const BIDANG_OPTIONS = [
+  "Bidang Pengurus Harian",
+  "Bidang Organisasi",
+  "Bidang Perkaderan",
+  "Bidang Kajian Dakwah Islam (KDI)",
+  "Bidang Pengkajian Ilmu Pengetahuan (PIP)",
+  "Bidang Advokasi dan Kebijakan Publik",
+  "Bidang Lingkungan Hidup",
+  "Bidang Seni Budaya",
+  "Bidang Pengarusutamaan Gender (PUG)",
+  "Bidang Pengembangan Prestasi Keolahragaan (PPK)",
+  "Bidang Ekonomi Kreatif (Ekraf)",
+] as const;
+
+const LEGACY_BIDANG_MAP: Record<string, string> = {
+  "Pimpinan Harian": "Bidang Pengurus Harian",
+  "Bidang Ipmawati": "Bidang Pengarusutamaan Gender (PUG)",
+  "Bidang Pengembangan Kreativitas dan Kewirausahaan (PKK)":
+    "Bidang Ekonomi Kreatif (Ekraf)",
+  "Bidang Apresiasi Seni, Budaya, dan Olahraga (ASBO)": "Bidang Seni Budaya",
+};
+
+/** Normalize legacy bidang names stored in existing DB rows. */
+export function normalizeBidangName(bidang?: string | null): string {
+  const trimmed = bidang?.trim() || "";
+  if (!trimmed) return "";
+  return LEGACY_BIDANG_MAP[trimmed] ?? trimmed;
+}
+
 export const BIDANG_DETAILS = [
+  {
+    name: "Organisasi",
+    fullName: "Bidang Organisasi",
+    summary:
+      "Penguatan kelembagaan, administrasi, dan tata kelola organisasi.",
+  },
   {
     name: "Perkaderan",
     fullName: "Bidang Perkaderan",
     summary:
-      "Menggerakkan sistem perkaderan Taruna Melati I–III, pendampingan PC dan PR IPM se-Jember, serta regenerasi kepemimpinan pelajar.",
-  },
-  {
-    name: "PIP",
-    fullName: "Bidang Pengkajian Ilmu Pengetahuan (PIP)",
-    summary:
-      "Menghidupkan tradisi literasi, komunitas baca, diskusi ilmiah, dan penerbitan gagasan pelajar Muhammadiyah Jember.",
+      "Pembinaan dan pengkaderan pelajar/remaja agar memiliki kapasitas kepemimpinan.",
   },
   {
     name: "KDI",
     fullName: "Bidang Kajian Dakwah Islam (KDI)",
-    summary:
-      "Mengembangkan dakwah pelajar yang menggembirakan, kajian keislaman moderat, serta gerakan dakwah digital di sekolah dan madrasah.",
+    summary: "Penguatan pemahaman keislaman dan dakwah pelajar.",
   },
   {
-    name: "ASBO",
-    fullName: "Bidang Apresiasi Seni, Budaya, dan Olahraga (ASBO)",
-    summary:
-      "Mewadahi bakat seni, sastra, olahraga, dan ekspresi budaya positif pelajar Muhammadiyah Kabupaten Jember.",
+    name: "PIP",
+    fullName: "Bidang Pengkajian Ilmu Pengetahuan (PIP)",
+    summary: "Pengembangan tradisi intelektual, riset, dan literasi.",
   },
   {
     name: "Advokasi",
     fullName: "Bidang Advokasi dan Kebijakan Publik",
     summary:
-      "Mengawal isu hak pelajar, pendidikan aman ramah anak, anti-perundungan, serta partisipasi pelajar dalam kebijakan daerah.",
-  },
-  {
-    name: "Ipmawati",
-    fullName: "Bidang Ipmawati",
-    summary:
-      "Memberdayakan pelajar putri melalui ruang kepemimpinan, kesetaraan, kesehatan remaja, dan literasi keperempuanan berkemajuan.",
+      "Pendampingan isu pelajar serta respons terhadap kebijakan publik.",
   },
   {
     name: "Lingkungan Hidup",
     fullName: "Bidang Lingkungan Hidup",
-    summary:
-      "Menginisiasi sekolah hijau, kampanye pengurangan plastik, konservasi air, dan aksi tanggap ekologi di wilayah Jember.",
+    summary: "Kepedulian dan aksi pelestarian lingkungan.",
   },
   {
-    name: "PKK",
-    fullName: "Bidang Pengembangan Kreativitas dan Kewirausahaan (PKK)",
+    name: "Seni Budaya",
+    fullName: "Bidang Seni Budaya",
+    summary: "Pengembangan apresiasi dan kreasi seni serta budaya.",
+  },
+  {
+    name: "PUG",
+    fullName: "Bidang Pengarusutamaan Gender (PUG)",
     summary:
-      "Mendorong kemandirian ekonomi kader muda, inkubasi karya kreatif pelajar, dan ekosistem kewirausahaan sekolah.",
+      "Transformasi dari Bidang Ipmawati yang berfokus pada gerakan kesetaraan gender serta perlindungan hak perempuan dan anak di kalangan pelajar.",
+  },
+  {
+    name: "PPK",
+    fullName: "Bidang Pengembangan Prestasi Keolahragaan (PPK)",
+    summary:
+      "Pembinaan minat, bakat, serta pengembangan prestasi olahraga di kalangan pelajar.",
+  },
+  {
+    name: "Ekraf",
+    fullName: "Bidang Ekonomi Kreatif (Ekraf)",
+    summary:
+      "Transformasi dari Bidang Pengembangan Kreativitas dan Kewirausahaan (PKK) yang berfokus pada pengembangan jiwa kewirausahaan, inovasi karya, dan kemandirian ekonomi pelajar.",
   },
 ] as const;
 

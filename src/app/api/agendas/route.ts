@@ -4,7 +4,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { agendas, users } from "@/db/schema";
 import { requireAdmin, requireAuth } from "@/lib/auth";
-import { generateUniqueSlug } from "@/lib/utils";
+import {
+  generateUniqueSlug,
+  getStartOfTodayWIB,
+  parseWibDateInput,
+} from "@/lib/utils";
 import { agendaCreateSchema, getFirstZodError } from "@/lib/validation";
 
 export async function GET(request: NextRequest) {
@@ -48,8 +52,7 @@ export async function GET(request: NextRequest) {
       conditions.push(eq(agendas.category, categoryParam));
     }
 
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
+    const startOfToday = getStartOfTodayWIB();
 
     if (timeframe === "upcoming") {
       conditions.push(gte(agendas.startDate, startOfToday));
@@ -129,7 +132,7 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
-    const startDate = new Date(data.startDate);
+    const startDate = parseWibDateInput(data.startDate);
     if (Number.isNaN(startDate.getTime())) {
       return NextResponse.json(
         { error: "Tanggal mulai kegiatan tidak valid." },
@@ -139,7 +142,7 @@ export async function POST(request: NextRequest) {
 
     let endDate: Date | null = null;
     if (data.endDate && data.endDate.trim() !== "") {
-      endDate = new Date(data.endDate);
+      endDate = parseWibDateInput(data.endDate);
       if (Number.isNaN(endDate.getTime())) {
         return NextResponse.json(
           { error: "Tanggal selesai kegiatan tidak valid." },

@@ -2,7 +2,7 @@ import { asc, desc } from "drizzle-orm";
 import { db } from "@/db";
 import { agendas, articles, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import { normalizeUserRole } from "@/lib/constants";
+import { normalizeBidangName, normalizeUserRole } from "@/lib/constants";
 import { AdminUsersManager } from "./AdminUsersManager";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +40,7 @@ export default async function AdminPenggunaPage() {
   const enriched = allUsers.map((u) => ({
     ...u,
     role: normalizeUserRole(u.role),
+    bidang: normalizeBidangName(u.bidang) || null,
     articleCount: articleCounts.get(u.id) || 0,
     agendaCount: agendaCounts.get(u.id) || 0,
   }));

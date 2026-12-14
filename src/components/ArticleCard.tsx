@@ -48,26 +48,27 @@ export function ArticleCard({ article }: { article: ArticleCardItem }) {
           </div>
 
           <Link href={href} className="block">
-            <h3 className="font-serif text-xl font-bold leading-snug text-ink transition-colors group-hover:text-accent">
+            <h3 className="break-words font-serif text-xl font-bold leading-snug text-ink transition-colors group-hover:text-accent">
               {article.title}
             </h3>
           </Link>
 
-          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-muted">
+          <p className="mt-3 line-clamp-3 break-words text-sm leading-relaxed text-ink-muted">
             {article.excerpt}
           </p>
         </div>
 
-        <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
-          <div className="flex items-center gap-2.5">
+        <div className="mt-6 flex items-center justify-between gap-2 border-t border-line pt-4">
+          <div className="flex min-w-0 items-center gap-2.5">
             {article.author?.image ? (
               <img
                 src={article.author.image}
                 alt={article.author.name}
-                className="h-9 w-9 rounded-full object-cover ring-2 ring-primary-soft"
+                referrerPolicy="no-referrer"
+                className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-primary-soft"
               />
             ) : (
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-dark text-xs font-bold text-primary">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-dark text-xs font-bold text-primary">
                 {getInitials(article.author?.name || "IPM")}
               </div>
             )}
@@ -116,12 +117,12 @@ export function ArticleCard({ article }: { article: ArticleCardItem }) {
           </div>
 
           <Link href={href}>
-            <h3 className="line-clamp-2 text-lg font-bold leading-snug text-ink transition-colors group-hover:text-accent">
+            <h3 className="line-clamp-2 break-words text-lg font-bold leading-snug text-ink transition-colors group-hover:text-accent">
               {article.title}
             </h3>
           </Link>
 
-          <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-ink-muted">
+          <p className="mt-2.5 line-clamp-2 break-words text-sm leading-relaxed text-ink-muted">
             {article.excerpt}
           </p>
         </div>

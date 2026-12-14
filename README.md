@@ -8,7 +8,7 @@ Portal web resmi **Pimpinan Daerah Ikatan Pelajar Muhammadiyah (PD IPM) Kabupate
 
 1. **Halaman Publik PD IPM Kabupaten Jember**
    - **Beranda** (`/`): Sorotan berita utama, berita gerakan terbaru, mimbar opini pelajar, kalender agenda mendatang, dan ringkasan visi organisasi.
-   - **Profil Organisasi** (`/profil`): Visi, misi, sejarah singkat, 8 bidang gerakan PD IPM Jember, struktur pimpinan dinamis, dan kontak sekretariat.
+   - **Profil Organisasi** (`/profil`): Visi, misi, sejarah singkat, Bidang Pengurus Harian dan 10 bidang gerakan PD IPM Jember, struktur pimpinan dinamis, dan kontak sekretariat.
    - **Berita Gerakan** (`/berita` & `/berita/[slug]`): Filter kategori, pencarian, jumlah pembaca, dan profil penulis.
    - **Opini Pelajar** (`/opini` & `/opini/[slug]`): Kanal esai dan gagasan pelajar dengan tipografi baca editorial (`Lora`).
    - **Agenda Kegiatan** (`/agenda` & `/agenda/[slug]`): Tab *Akan Datang*, *Selesai*, dan *Semua Agenda* lengkap dengan lokasi, narahubung, dan tautan pendaftaran.

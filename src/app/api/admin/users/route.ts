@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { agendas, articles, users } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
-import { normalizeUserRole } from "@/lib/constants";
+import { normalizeBidangName, normalizeUserRole } from "@/lib/constants";
 import { adminUserCreateSchema, getFirstZodError } from "@/lib/validation";
 
 export async function GET() {
@@ -38,6 +38,7 @@ export async function GET() {
     const enriched = allUsers.map((u) => ({
       ...u,
       role: normalizeUserRole(u.role),
+      bidang: normalizeBidangName(u.bidang) || null,
       articleCount: articleCounts.get(u.id) || 0,
       agendaCount: agendaCounts.get(u.id) || 0,
     }));
@@ -97,7 +98,7 @@ export async function POST(request: NextRequest) {
       image: null,
       role: data.role,
       jabatan: data.jabatan?.trim() || null,
-      bidang: data.bidang?.trim() || null,
+      bidang: normalizeBidangName(data.bidang) || null,
       asalPimpinan: data.asalPimpinan?.trim() || "PD IPM Kabupaten Jember",
       bio: null,
       phone: null,

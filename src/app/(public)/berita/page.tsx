@@ -68,14 +68,16 @@ export default async function BeritaListPage({
     .where(and(...conditions))
     .orderBy(desc(articles.featured), desc(articles.publishedAt), desc(articles.createdAt));
 
+  const hasActiveFilter = selectedCategory !== "Semua" || searchQuery !== "";
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border border-line border-t-4 border-t-primary bg-white p-7 sm:p-10">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="rounded-3xl border border-line border-t-4 border-t-primary bg-white p-5 sm:p-10">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-accent uppercase">
           <Newspaper className="h-4 w-4" />
           Kanal Warta Daerah
         </span>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
           Berita Gerakan PD IPM Jember
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-muted sm:text-base">
@@ -103,7 +105,7 @@ export default async function BeritaListPage({
           </div>
           <button
             type="submit"
-            className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover"
+            className="w-full rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-primary-hover sm:w-auto"
           >
             Cari Berita
           </button>
@@ -124,7 +126,7 @@ export default async function BeritaListPage({
               <Link
                 key={cat}
                 href={href}
-                className={`rounded-full border px-3.5 py-1.5 text-xs transition ${
+                className={`inline-flex min-h-[34px] items-center rounded-full border px-3.5 py-1.5 text-xs transition ${
                   active
                     ? "border-primary bg-primary font-bold text-ink"
                     : "border-line bg-canvas font-semibold text-ink-muted hover:border-primary hover:text-ink"
@@ -135,6 +137,23 @@ export default async function BeritaListPage({
             );
           })}
         </div>
+
+        {hasActiveFilter && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-ink-muted">
+            <span>
+              Menampilkan <strong className="text-ink">{rows.length}</strong>{" "}
+              berita
+              {selectedCategory !== "Semua" ? ` pada kategori "${selectedCategory}"` : ""}
+              {searchQuery ? ` untuk kata kunci "${searchQuery}"` : ""}.
+            </span>
+            <Link
+              href="/berita"
+              className="font-bold text-accent-hover hover:underline"
+            >
+              Reset Filter
+            </Link>
+          </div>
+        )}
       </div>
 
       {rows.length > 0 ? (
