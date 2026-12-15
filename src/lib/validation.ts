@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DOCUMENT_CATEGORIES } from "./constants";
+import { ADUAN_CATEGORIES, DOCUMENT_CATEGORIES } from "./constants";
 
 const optionalMediaUrlSchema = z
   .string()
@@ -179,6 +179,57 @@ export const documentCreateSchema = z.object({
     .max(1000, "Deskripsi dokumen maksimal 1000 karakter"),
   category: z.enum(DOCUMENT_CATEGORIES, {
     message: "Kategori dokumen wajib dipilih",
+  }),
+});
+
+export const aduanCreateSchema = z.object({
+  category: z.enum(ADUAN_CATEGORIES, {
+    message: "Kategori aduan wajib dipilih",
+  }),
+  subject: z
+    .string()
+    .trim()
+    .min(3, "Judul singkat minimal 3 karakter")
+    .max(150, "Judul singkat maksimal 150 karakter"),
+  alias: z
+    .string()
+    .trim()
+    .max(40, "Nama samaran maksimal 40 karakter")
+    .optional()
+    .nullable(),
+  body: z
+    .string()
+    .trim()
+    .min(10, "Isi curhat atau aduan minimal 10 karakter")
+    .max(2000, "Pesan maksimal 2000 karakter"),
+  website: z.string().optional().nullable(),
+});
+
+export const aduanMessageSchema = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(1, "Pesan tidak boleh kosong")
+    .max(2000, "Pesan maksimal 2000 karakter"),
+});
+
+export const aduanAdminReplySchema = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(1, "Balasan tidak boleh kosong")
+    .max(2000, "Balasan maksimal 2000 karakter"),
+  senderLabel: z
+    .string()
+    .trim()
+    .max(60, "Nama pengirim maksimal 60 karakter")
+    .optional()
+    .nullable(),
+});
+
+export const aduanStatusUpdateSchema = z.object({
+  status: z.enum(["BARU", "DITANGGAPI", "SELESAI"], {
+    message: "Status aduan tidak valid",
   }),
 });
 

@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareHeart,
   PenSquare,
   UserCircle2,
   Users,
@@ -34,9 +35,14 @@ interface PortalSidebarProps {
     jabatan: string | null;
   };
   pendingCount: number;
+  newAduanCount?: number;
 }
 
-export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
+export function PortalSidebar({
+  user,
+  pendingCount,
+  newAduanCount = 0,
+}: PortalSidebarProps) {
   const pathname = usePathname();
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
 
@@ -218,6 +224,26 @@ export function PortalSidebar({ user, pendingCount }: PortalSidebarProps) {
             >
               <FolderDown className="h-4 w-4" />
               Kelola Dokumen
+            </Link>
+
+            <Link
+              href="/admin/aduan"
+              onClick={() => setMobileOpenPath(null)}
+              className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm transition ${
+                isActive("/admin/aduan")
+                  ? "bg-primary font-bold text-ink"
+                  : "font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <MessageSquareHeart className="h-4 w-4" />
+                Pojok Aduan
+              </span>
+              {newAduanCount > 0 && (
+                <span className="rounded-full bg-dark px-2 py-0.5 text-[11px] font-extrabold text-primary">
+                  {newAduanCount}
+                </span>
+              )}
             </Link>
 
             <Link

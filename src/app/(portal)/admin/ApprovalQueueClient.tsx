@@ -231,6 +231,12 @@ export function ApprovalQueueClient({
             Kelola Dokumen
           </Link>
           <Link
+            href="/admin/aduan"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-primary hover:bg-accent-soft"
+          >
+            Pojok Aduan
+          </Link>
+          <Link
             href="/admin/konten"
             className="inline-flex items-center gap-1.5 rounded-xl bg-dark px-4 py-2 text-xs font-bold text-white hover:bg-dark-hover"
           >

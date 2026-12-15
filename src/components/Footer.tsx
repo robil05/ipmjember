@@ -104,6 +104,11 @@ export async function Footer() {
                     Pusat Unduhan
                   </Link>
                 </li>
+                <li>
+                  <Link href="/pojok-aduan" className="hover:text-primary">
+                    Pojok Aduan
+                  </Link>
+                </li>
               </ul>
             </div>
 

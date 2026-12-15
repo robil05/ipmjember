@@ -139,6 +139,40 @@ export const DOCUMENT_CATEGORIES = [
 
 export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
 
+export const ADUAN_CATEGORIES = [
+  "Curhat & Kesehatan Mental",
+  "Perundungan (Bullying)",
+  "Masalah Sekolah / Akademik",
+  "Keluarga & Pertemanan",
+  "Advokasi Hak Pelajar",
+  "Lainnya",
+] as const;
+
+export type AduanCategory = (typeof ADUAN_CATEGORIES)[number];
+export type AduanStatus = "BARU" | "DITANGGAPI" | "SELESAI";
+export type AduanSenderType = "PELAJAR" | "ADMIN";
+
+export const ADUAN_STATUS_META: Record<
+  AduanStatus,
+  { label: string; adminLabel: string; badgeClass: string }
+> = {
+  BARU: {
+    label: "Menunggu Balasan",
+    adminLabel: "Baru",
+    badgeClass: "bg-primary-soft text-accent-hover border-amber-300",
+  },
+  DITANGGAPI: {
+    label: "Sudah Dibalas",
+    adminLabel: "Ditanggapi",
+    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  },
+  SELESAI: {
+    label: "Selesai",
+    adminLabel: "Selesai",
+    badgeClass: "bg-zinc-100 text-zinc-700 border-line",
+  },
+};
+
 export const STATUS_META: Record<
   ContentStatus,
   { label: string; description: string; badgeClass: string }

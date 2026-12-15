@@ -129,6 +129,30 @@ export const documents = sqliteTable("documents", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 
+export const aduanThreads = sqliteTable("aduan_threads", {
+  id: text("id").primaryKey(),
+  ticketCode: text("ticket_code").notNull().unique(),
+  alias: text("alias").notNull().default("Pelajar Anonim"),
+  category: text("category").notNull(),
+  subject: text("subject").notNull(),
+  status: text("status", { enum: ["BARU", "DITANGGAPI", "SELESAI"] })
+    .notNull()
+    .default("BARU"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+export const aduanMessages = sqliteTable("aduan_messages", {
+  id: text("id").primaryKey(),
+  threadId: text("thread_id")
+    .notNull()
+    .references(() => aduanThreads.id, { onDelete: "cascade" }),
+  senderType: text("sender_type", { enum: ["PELAJAR", "ADMIN"] }).notNull(),
+  senderLabel: text("sender_label").notNull(),
+  body: text("body").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});
+
 export const usersRelations = relations(users, ({ many }) => ({
   authoredArticles: many(articles, { relationName: "authorArticles" }),
   reviewedArticles: many(articles, { relationName: "reviewerArticles" }),
@@ -162,9 +186,22 @@ export const agendasRelations = relations(agendas, ({ one }) => ({
   }),
 }));
 
+export const aduanThreadsRelations = relations(aduanThreads, ({ many }) => ({
+  messages: many(aduanMessages),
+}));
+
+export const aduanMessagesRelations = relations(aduanMessages, ({ one }) => ({
+  thread: one(aduanThreads, {
+    fields: [aduanMessages.threadId],
+    references: [aduanThreads.id],
+  }),
+}));
+
 export type UserRecord = typeof users.$inferSelect;
 export type ArticleRecord = typeof articles.$inferSelect;
 export type AgendaRecord = typeof agendas.$inferSelect;
 export type OrgProfileRecord = typeof orgProfile.$inferSelect;
 export type MediaAssetRecord = typeof mediaAssets.$inferSelect;
 export type DocumentRecord = typeof documents.$inferSelect;
+export type AduanThreadRecord = typeof aduanThreads.$inferSelect;
+export type AduanMessageRecord = typeof aduanMessages.$inferSelect;

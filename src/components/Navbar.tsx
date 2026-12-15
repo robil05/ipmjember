@@ -26,6 +26,7 @@ const NAV_LINKS = [
   { href: "/opini", label: "Opini Pelajar" },
   { href: "/agenda", label: "Agenda" },
   { href: "/unduhan", label: "Unduhan" },
+  { href: "/pojok-aduan", label: "Pojok Aduan" },
 ];
 
 export function Navbar() {
@@ -84,7 +85,7 @@ export function Navbar() {
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-dark/25 backdrop-blur-[1px] md:hidden"
+          className="fixed inset-0 z-30 bg-dark/25 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileOpenPath(null)}
           aria-hidden="true"
         />
@@ -94,12 +95,12 @@ export function Navbar() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
           <BrandLogo />
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Utama">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Utama">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-xl px-3.5 py-2 text-sm transition-colors ${
+                className={`whitespace-nowrap rounded-xl px-3 py-2 text-sm transition-colors ${
                   isActive(item.href)
                     ? "bg-primary-soft font-bold text-ink"
                     : "font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
@@ -218,7 +219,7 @@ export function Navbar() {
               type="button"
               onClick={toggleMobile}
               aria-expanded={mobileOpen}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-canvas text-ink md:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-canvas text-ink lg:hidden"
               aria-label="Toggle menu navigasi"
             >
               {mobileOpen ? (
@@ -231,7 +232,7 @@ export function Navbar() {
         </div>
 
         {mobileOpen && (
-          <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-white px-4 py-4 md:hidden">
+          <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-white px-4 py-4 lg:hidden">
             <nav className="flex flex-col gap-1" aria-label="Menu Seluler">
               {NAV_LINKS.map((item) => (
                 <Link
