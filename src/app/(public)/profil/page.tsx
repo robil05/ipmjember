@@ -15,7 +15,9 @@ import {
   Users,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { ProfilHeroLogo } from "@/components/ProfilHeroLogo";
 import { db } from "@/db";
+import { ensureOrgProfileStatsColumns } from "@/db/org-profile";
 import { orgProfile, users } from "@/db/schema";
 import {
   BIDANG_DETAILS,
@@ -81,6 +83,8 @@ const REGIONAL_ZONES = [
 ] as const;
 
 export default async function ProfilPage() {
+  await ensureOrgProfileStatsColumns();
+
   const [profile] = await db
     .select()
     .from(orgProfile)
@@ -148,16 +152,7 @@ export default async function ProfilPage() {
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-col items-center rounded-3xl border border-line bg-white p-5 shadow-lg shadow-zinc-900/5">
-              <img
-                src="/images/logo-ipm-jember.png"
-                alt="Logo Resmi PD IPM Kabupaten Jember Griya Nawasena"
-                className="h-36 w-36 object-contain sm:h-40 sm:w-40"
-              />
-              <span className="mt-3 rounded-full bg-primary-soft px-3 py-1 text-[11px] font-bold text-accent-hover">
-                Griya Nawasena • PD IPM Jember
-              </span>
-            </div>
+            <ProfilHeroLogo periode={displayPeriode} />
           </div>
         </div>
       </section>

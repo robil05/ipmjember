@@ -101,6 +101,9 @@ export const orgProfile = sqliteTable("org_profile", {
   phone: text("phone").notNull(),
   instagram: text("instagram").notNull(),
   youtube: text("youtube").notNull(),
+  kaderAktif: text("kader_aktif").notNull().default("500+"),
+  pimpinanCabang: text("pimpinan_cabang").notNull().default("12"),
+  pimpinanRanting: text("pimpinan_ranting").notNull().default("30+"),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });
 

@@ -1,6 +1,8 @@
 import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { ensureOrgProfileStatsColumns } from "@/db/org-profile";
 import { orgProfile } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { getFirstZodError, orgProfileUpdateSchema } from "@/lib/validation";
@@ -9,6 +11,8 @@ const ORG_ID = "pd-ipm-jember";
 
 export async function GET() {
   try {
+    await ensureOrgProfileStatsColumns();
+
     const [profile] = await db
       .select()
       .from(orgProfile)
@@ -46,6 +50,8 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
+    await ensureOrgProfileStatsColumns();
+
     const now = new Date();
     const [existing] = await db
       .select({ id: orgProfile.id })
@@ -74,6 +80,9 @@ export async function PATCH(request: NextRequest) {
       .from(orgProfile)
       .where(eq(orgProfile.id, ORG_ID))
       .limit(1);
+
+    revalidatePath("/");
+    revalidatePath("/profil");
 
     return NextResponse.json({ profile: updated });
   } catch (error) {

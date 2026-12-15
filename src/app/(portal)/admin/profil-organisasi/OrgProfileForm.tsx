@@ -1,6 +1,12 @@
 "use client";
 
-import { CheckCircle2, Loader2, Save, ShieldAlert } from "lucide-react";
+import {
+  BarChart3,
+  CheckCircle2,
+  Loader2,
+  Save,
+  ShieldAlert,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { OrgProfileRecord } from "@/db/schema";
@@ -41,6 +47,15 @@ export function OrgProfileForm({
   const [youtube, setYoutube] = useState(
     initialProfile?.youtube ?? "PD IPM Jember Official"
   );
+  const [kaderAktif, setKaderAktif] = useState(
+    initialProfile?.kaderAktif ?? "500+"
+  );
+  const [pimpinanCabang, setPimpinanCabang] = useState(
+    initialProfile?.pimpinanCabang ?? "12"
+  );
+  const [pimpinanRanting, setPimpinanRanting] = useState(
+    initialProfile?.pimpinanRanting ?? "30+"
+  );
 
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -80,6 +95,9 @@ export function OrgProfileForm({
           phone,
           instagram,
           youtube,
+          kaderAktif,
+          pimpinanCabang,
+          pimpinanRanting,
         }),
       });
       const json = await res.json();
@@ -89,6 +107,11 @@ export function OrgProfileForm({
           text: json.error || "Gagal menyimpan profil organisasi.",
         });
       } else {
+        if (json.profile) {
+          setKaderAktif(json.profile.kaderAktif ?? kaderAktif);
+          setPimpinanCabang(json.profile.pimpinanCabang ?? pimpinanCabang);
+          setPimpinanRanting(json.profile.pimpinanRanting ?? pimpinanRanting);
+        }
         showFeedback({
           type: "success",
           text: "Profil organisasi PD IPM Kabupaten Jember berhasil diperbarui.",
@@ -306,6 +329,69 @@ export function OrgProfileForm({
               onChange={(e) => setYoutube(e.target.value)}
               className="w-full rounded-xl border border-line-strong px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent"
             />
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-amber-200/80 bg-accent-soft p-5">
+          <div className="flex items-start gap-2.5">
+            <BarChart3 className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+            <div>
+              <h2 className="text-sm font-extrabold text-ink">
+                Statistik Beranda
+              </h2>
+              <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
+                Ditampilkan pada 3 kartu statistik di Hero halaman utama. Anda
+                dapat mengisi angka murni (misal 15) maupun dengan tanda plus
+                (misal 500+).
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">
+                Jumlah Kader Aktif
+              </label>
+              <input
+                type="text"
+                value={kaderAktif}
+                onChange={(e) => setKaderAktif(e.target.value)}
+                required
+                maxLength={30}
+                placeholder="500+"
+                className="w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">
+                Jumlah Pimpinan Cabang (PC)
+              </label>
+              <input
+                type="text"
+                value={pimpinanCabang}
+                onChange={(e) => setPimpinanCabang(e.target.value)}
+                required
+                maxLength={30}
+                placeholder="12"
+                className="w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold text-ink">
+                Jumlah Pimpinan Ranting (PR)
+              </label>
+              <input
+                type="text"
+                value={pimpinanRanting}
+                onChange={(e) => setPimpinanRanting(e.target.value)}
+                required
+                maxLength={30}
+                placeholder="30+"
+                className="w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent"
+              />
+            </div>
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { AtSign, Mail, MapPin, Phone } from "lucide-react";
+import { AtSign, LogIn, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { db } from "@/db";
@@ -53,10 +53,10 @@ export async function Footer() {
   const igHref = buildInstagramUrl(instagram);
 
   return (
-    <footer className="mt-auto border-t-4 border-primary bg-dark text-zinc-200">
+    <footer className="mt-auto border-t-4 border-primary bg-[#111827] text-zinc-200">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-4">
             <BrandLogo dark subtitle="Ikatan Pelajar Muhammadiyah" />
             <p className="mt-4 max-w-md font-serif text-base italic text-primary">
               &ldquo;Nuun, walqalami wama yasturun&rdquo;
@@ -68,8 +68,8 @@ export async function Footer() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
-            <div>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-12 sm:gap-6 lg:col-span-8 lg:gap-8">
+            <div className="sm:col-span-3">
               <h3 className="text-xs font-bold tracking-wider text-primary uppercase">
                 Navigasi
               </h3>
@@ -112,35 +112,26 @@ export async function Footer() {
               </ul>
             </div>
 
-            <div>
+            <div className="sm:col-span-4">
               <h3 className="text-xs font-bold tracking-wider text-primary uppercase">
                 Portal Akun
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-zinc-300">
-                <li>
-                  <Link href="/login" className="hover:text-primary">
-                    Masuk Akun Google
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/profil-saya" className="hover:text-primary">
-                    Profil Saya
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/dashboard" className="hover:text-primary">
-                    Dashboard
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/admin" className="hover:text-primary">
-                    Panel Admin
-                  </Link>
-                </li>
-              </ul>
+              <div className="mt-4 space-y-3">
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-2 rounded-xl border border-amber-400/35 bg-white/5 px-3.5 py-2.5 text-xs font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-[#111827]"
+                >
+                  <LogIn className="h-3.5 w-3.5 shrink-0" />
+                  <span>Masuk Portal</span>
+                </Link>
+                <p className="text-xs leading-relaxed text-zinc-400">
+                  Akses dashboard penulis berita/opini, pengajuan agenda, serta
+                  moderasi pimpinan melalui satu pintu login Google.
+                </p>
+              </div>
             </div>
 
-            <div className="col-span-2 sm:col-span-1">
+            <div className="col-span-2 sm:col-span-5">
               <h3 className="text-xs font-bold tracking-wider text-primary uppercase">
                 Sekretariat
               </h3>
@@ -160,7 +151,7 @@ export async function Footer() {
                   <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <a
                     href={mailHref}
-                    className="min-w-0 break-all underline-offset-4 transition hover:text-primary hover:underline sm:break-words"
+                    className="min-w-0 break-all underline-offset-4 transition hover:text-primary hover:underline sm:text-[13px] sm:whitespace-nowrap sm:break-normal lg:text-sm"
                   >
                     {email}
                   </a>

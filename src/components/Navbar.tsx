@@ -31,7 +31,7 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -112,9 +112,7 @@ export function Navbar() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-            {status === "loading" ? (
-              <div className="h-9 w-24 animate-pulse rounded-xl bg-zinc-200 sm:w-28" />
-            ) : session?.user ? (
+            {session?.user ? (
               <div className="relative" ref={dropdownRef}>
                 <button
                   type="button"

@@ -1,6 +1,7 @@
 import "./load-env";
 import { eq, ne } from "drizzle-orm";
 import { ensureDocumentsTable } from "./documents";
+import { ensureOrgProfileStatsColumns } from "./org-profile";
 import { db } from "./index";
 import { agendas, articles, documents, orgProfile, users } from "./schema";
 
@@ -15,6 +16,8 @@ async function seed() {
   };
 
   console.log("Menjalankan seed data PD IPM Kabupaten Jember...");
+
+  await ensureOrgProfileStatsColumns();
 
   await db
     .insert(orgProfile)
@@ -42,6 +45,9 @@ async function seed() {
       phone: "+62 852-3400-1961",
       instagram: "@pdipmjember",
       youtube: "PD IPM Jember Official",
+      kaderAktif: "500+",
+      pimpinanCabang: "12",
+      pimpinanRanting: "30+",
       updatedAt: now,
     })
     .onConflictDoNothing();

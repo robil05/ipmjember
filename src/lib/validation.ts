@@ -164,6 +164,24 @@ export const orgProfileUpdateSchema = z.object({
   phone: z.string().trim().min(5).max(60),
   instagram: z.string().trim().max(100),
   youtube: z.string().trim().max(120),
+  kaderAktif: z
+    .string()
+    .trim()
+    .min(1, "Jumlah kader aktif wajib diisi")
+    .max(30, "Jumlah kader aktif maksimal 30 karakter")
+    .default("500+"),
+  pimpinanCabang: z
+    .string()
+    .trim()
+    .min(1, "Jumlah pimpinan cabang wajib diisi")
+    .max(30, "Jumlah pimpinan cabang maksimal 30 karakter")
+    .default("12"),
+  pimpinanRanting: z
+    .string()
+    .trim()
+    .min(1, "Jumlah pimpinan ranting wajib diisi")
+    .max(30, "Jumlah pimpinan ranting maksimal 30 karakter")
+    .default("30+"),
 });
 
 export const documentCreateSchema = z.object({
