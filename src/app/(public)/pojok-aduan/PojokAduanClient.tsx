@@ -14,7 +14,6 @@ import {
   RefreshCw,
   Send,
   ShieldCheck,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import {
@@ -379,12 +378,12 @@ export function PojokAduanClient() {
           }}
         />
         <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-primary-soft px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-accent-hover">
-            <Lock className="h-3.5 w-3.5 text-accent" />
+          <p className="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-accent uppercase">
+            <Lock className="h-3.5 w-3.5" />
             100% Rahasia &amp; Tanpa Login
-          </div>
+          </p>
 
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#111827] sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#111827] sm:text-4xl">
             Pojok Aduan &amp; Curhat Pelajar
           </h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
@@ -685,11 +684,11 @@ export function PojokAduanClient() {
               createdResult ? (
                 /* Ticket Created Success Screen */
                 <div className="rounded-3xl border border-amber-300 bg-white p-6 shadow-md sm:p-8">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-extrabold text-emerald-800">
-                    <Sparkles className="h-3.5 w-3.5" />
+                  <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-700 uppercase">
+                    <ShieldCheck className="h-4 w-4" />
                     Aduan Terkirim Secara Anonim
-                  </div>
-                  <h2 className="mt-4 text-2xl font-extrabold text-[#111827]">
+                  </p>
+                  <h2 className="mt-3 text-2xl font-extrabold text-[#111827]">
                     Simpan Kode Tiket Rahasiamu
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-ink-muted">

@@ -136,10 +136,10 @@ export default async function ProfilPage() {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-3xl">
-              <span className="inline-flex rounded-full border border-amber-200 bg-primary-soft px-3.5 py-1 text-xs font-bold tracking-wider text-accent-hover uppercase">
+              <p className="text-xs font-bold tracking-[0.16em] text-accent uppercase">
                 {displayPeriode}
-              </span>
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+              </p>
+              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 {profile?.name ||
                   "Pimpinan Daerah Ikatan Pelajar Muhammadiyah Kabupaten Jember"}
               </h1>
@@ -221,10 +221,10 @@ export default async function ProfilPage() {
         </h2>
 
         <div className="mt-7 rounded-2xl border border-amber-200/80 bg-accent-soft p-5 sm:p-6">
-          <span className="inline-flex rounded-full border border-amber-200 bg-white px-3 py-1 text-[11px] font-bold tracking-wider text-accent-hover uppercase">
+          <p className="text-xs font-bold tracking-wider text-accent uppercase">
             Pengurus Harian
-          </span>
-          <h3 className="mt-2.5 text-lg font-extrabold text-ink sm:text-xl">
+          </p>
+          <h3 className="mt-1.5 text-lg font-extrabold text-ink sm:text-xl">
             Bidang Pengurus Harian
           </h3>
           <p className="mt-1 text-sm text-ink-muted">

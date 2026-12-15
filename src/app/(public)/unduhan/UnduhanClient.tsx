@@ -108,11 +108,11 @@ export function UnduhanClient({ initialDocuments }: UnduhanClientProps) {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-primary-soft px-3.5 py-1 text-xs font-bold tracking-wider text-accent-hover uppercase">
-                <FolderOpen className="h-3.5 w-3.5 text-accent" />
+              <p className="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-accent uppercase">
+                <FolderOpen className="h-3.5 w-3.5" />
                 Arsip Dokumen Resmi
-              </div>
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+              </p>
+              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 Pusat Unduhan PD IPM Jember
               </h1>
               <p className="mt-2.5 text-sm leading-relaxed text-ink-muted sm:text-base">

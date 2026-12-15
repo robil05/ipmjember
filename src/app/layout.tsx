@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Lora, Plus_Jakarta_Sans } from "next/font/google";
+import { Dancing_Script, Lora, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { AuthSessionProvider } from "@/components/providers/SessionProvider";
 import { DEFAULT_OG_IMAGE, getSiteUrl } from "@/lib/site";
@@ -14,6 +14,13 @@ const plusJakarta = Plus_Jakarta_Sans({
 const lora = Lora({
   subsets: ["latin"],
   variable: "--font-lora",
+  display: "swap",
+});
+
+const dancingScript = Dancing_Script({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-dancing-script",
   display: "swap",
 });
 
@@ -65,7 +72,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${plusJakarta.variable} ${lora.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${lora.variable} ${dancingScript.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col overflow-x-clip bg-canvas text-ink">
         <AuthSessionProvider>{children}</AuthSessionProvider>

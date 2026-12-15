@@ -10,9 +10,10 @@ interface BrandLogoProps {
 export function BrandLogo({
   href = "/",
   dark = false,
-  subtitle = "Kabupaten Jember",
+  subtitle = "Griya Nawasena",
   nativeNavigation = false,
 }: BrandLogoProps) {
+  const isScriptSubtitle = subtitle === "Griya Nawasena";
   const className = "group inline-flex min-w-0 items-center gap-2.5 sm:gap-3";
   const content = (
     <>
@@ -36,9 +37,15 @@ export function BrandLogo({
           PD IPM JEMBER
         </span>
         <span
-          className={`block truncate text-[11px] font-medium ${
-            dark ? "text-zinc-300" : "text-ink-muted"
-          }`}
+          className={
+            isScriptSubtitle
+              ? `block truncate pr-0.5 font-script text-[15px] font-semibold leading-tight sm:text-base ${
+                  dark ? "text-amber-300" : "text-amber-700"
+                }`
+              : `block truncate text-[11px] font-medium ${
+                  dark ? "text-zinc-300" : "text-ink-muted"
+                }`
+          }
         >
           {subtitle}
         </span>

@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   Crop,
   ImagePlus,
-  Sparkles,
   UploadCloud,
   X,
 } from "lucide-react";
@@ -190,8 +189,7 @@ export function ImageUploadField({
 
       {showPresets && (
         <div className="space-y-1.5">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-            <Sparkles className="h-3.5 w-3.5 text-accent" />
+          <p className="text-xs font-medium text-ink-muted">
             Atau pilih ilustrasi resmi PD IPM Jember:
           </p>
           <div className="flex flex-wrap gap-1.5">

@@ -12,7 +12,7 @@ import {
   PenSquare,
   School,
   ShieldCheck,
-  Sparkles,
+  Sun,
   Users,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
 
 const PILLARS = [
   {
-    icon: Sparkles,
+    icon: Sun,
     title: "Keislaman & Dakwah Pelajar",
     description:
       "Menghadirkan dakwah pelajar Muhammadiyah yang menggembirakan, moderat, dan membumi di sekolah maupun ruang digital.",
@@ -231,12 +231,11 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Kolom Kiri — Editorial Modern */}
             <div className="min-w-0 lg:col-span-7">
-              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-amber-300/80 bg-primary-soft px-3.5 py-1.5 text-xs font-bold tracking-wide text-accent-hover">
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#D97706]" />
-                <span className="truncate">Portal Resmi • {badgePeriode}</span>
-              </div>
+              <p className="text-xs font-bold tracking-[0.18em] text-[#B45309] uppercase">
+                Portal Resmi • {badgePeriode}
+              </p>
 
-              <h1 className="mt-5 break-words text-3xl font-extrabold leading-[1.12] tracking-tight text-[#111827] sm:text-5xl lg:text-[3.25rem]">
+              <h1 className="mt-3 break-words text-3xl font-extrabold leading-[1.12] tracking-tight text-[#111827] sm:text-5xl lg:text-[3.25rem]">
                 Pimpinan Daerah Ikatan Pelajar Muhammadiyah{" "}
                 <span className="text-[#D97706]">Kabupaten Jember</span>
               </h1>
@@ -364,8 +363,8 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-10 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-primary-soft px-3 py-1 text-xs font-bold tracking-wider text-accent-hover uppercase">
-                <History className="h-3.5 w-3.5 text-accent" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-accent uppercase">
+                <History className="h-3.5 w-3.5" />
                 Tentang Kami
               </span>
 
@@ -636,7 +635,7 @@ export default async function HomePage() {
                 }}
               />
               <div className="relative">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-amber-300 uppercase">
                   <MessageCircleHeart className="h-3.5 w-3.5 text-[#F59E0B]" />
                   100% Anonim &amp; Rahasia
                 </span>
@@ -670,8 +669,8 @@ export default async function HomePage() {
                 }}
               />
               <div className="relative">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-primary-soft px-3 py-1 text-[11px] font-bold tracking-wider text-accent-hover uppercase">
-                  <PenSquare className="h-3.5 w-3.5 text-accent" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-accent uppercase">
+                  <PenSquare className="h-3.5 w-3.5" />
                   Portal Kontributor Kader
                 </span>
                 <h3 className="mt-4 text-xl font-extrabold text-[#111827] sm:text-2xl">

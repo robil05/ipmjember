@@ -17,6 +17,7 @@
   --color-dark-hover: #27272A;
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+  --font-script: var(--font-dancing-script), cursive;
 }
 
 html {
