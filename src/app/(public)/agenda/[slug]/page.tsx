@@ -1,3 +1,4 @@
+import { PortalImage } from "@/components/PortalImage";
 import { and, eq } from "drizzle-orm";
 import {
   ArrowLeft,
@@ -16,7 +17,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { db } from "@/db";
 import { agendas, users } from "@/db/schema";
 import { resolveOgImage } from "@/lib/site";
-import { formatDateID, formatDayMonthParts, isPastAgendaDate } from "@/lib/utils";
+import { formatDateID, formatDayMonthParts, agendaStatus } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -104,7 +105,8 @@ export default async function AgendaDetailPage({
   }
 
   const parts = formatDayMonthParts(agenda.startDate);
-  const isPast = isPastAgendaDate(agenda.startDate);
+  const status = agendaStatus(agenda.startDate, agenda.endDate);
+  const isPast = status === "Selesai";
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
@@ -118,7 +120,7 @@ export default async function AgendaDetailPage({
 
       <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
         <div className="aspect-[16/7] w-full overflow-hidden bg-dark">
-          <img
+          <PortalImage width={1200} height={600} sizes="(min-width: 1200px) 1200px, 100vw" loading="eager"
             src={agenda.coverImage || "/images/banner-agenda.svg"}
             alt={agenda.title}
             className="h-full w-full object-cover"
@@ -133,11 +135,11 @@ export default async function AgendaDetailPage({
               </span>
               {isPast ? (
                 <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-600">
-                  Sudah Terlaksana
+                  {status}
                 </span>
               ) : (
                 <span className="rounded-full bg-primary px-3 py-1 text-xs font-extrabold text-ink">
-                  Akan Datang
+                  {status}
                 </span>
               )}
             </div>

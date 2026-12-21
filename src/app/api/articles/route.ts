@@ -1,3 +1,7 @@
+import { canPublish, parseSchedule } from "@/lib/publication";
+import { visibleArticle } from "@/db/visibility";
+import { normalizeTags } from "@/lib/editor";
+import { publicContent } from "@/lib/public-content";
 import crypto from "node:crypto";
 import { and, desc, eq, like, or } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
@@ -18,7 +22,7 @@ export async function GET(request: NextRequest) {
     const queryParam = searchParams.get("q")?.trim();
     const limitRaw = Number(searchParams.get("limit") || "50");
     const limit = Number.isFinite(limitRaw)
-      ? Math.min(Math.max(limitRaw, 1), 100)
+      ? Math.min(Math.max(Math.trunc(limitRaw), 1), 100)
       : 50;
 
     const conditions = [];
@@ -53,7 +57,7 @@ export async function GET(request: NextRequest) {
         );
       }
     } else {
-      conditions.push(eq(articles.status, "PUBLISHED"));
+      conditions.push(visibleArticle());
     }
 
     if (typeParam === "BERITA" || typeParam === "OPINI") {
@@ -106,7 +110,7 @@ export async function GET(request: NextRequest) {
       .orderBy(desc(articles.featured), desc(articles.publishedAt), desc(articles.createdAt))
       .limit(limit);
 
-    return NextResponse.json({ articles: rows });
+    return NextResponse.json({ articles: scope === "admin" || mine === "true" ? rows : rows.map(publicContent) });
   } catch (error) {
     console.error("GET /api/articles error:", error);
     return NextResponse.json(
@@ -138,9 +142,13 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
-    const isAdmin = auth.user.role === "ADMIN";
+    const isAdmin = canPublish(auth.user.role);
     const now = new Date();
 
+    const scheduled = data.schedule ? parseSchedule(data.schedule,now.getTime()) : null;
+    if (data.schedule !== undefined && (!isAdmin || data.status !== "PUBLISHED" || !scheduled)) {
+      return NextResponse.json({error:"Jadwal harus ditetapkan redaksi untuk waktu mendatang dalam WIB."},{status:400});
+    }
     // Enforce approval workflow on server: USER can never self-publish or mark featured.
     const nextStatus: "DRAFT" | "PENDING" | "PUBLISHED" = isAdmin
       ? data.status || "PENDING"
@@ -169,14 +177,14 @@ export async function POST(request: NextRequest) {
       content: data.content,
       coverImage: data.coverImage?.trim() || null,
       category: data.category,
-      tags: data.tags?.trim() || null,
+      tags: normalizeTags(data.tags ?? "") || null,
       status: nextStatus,
       featured: nextFeatured,
       authorId: auth.user.id,
       reviewedById: nextStatus === "PUBLISHED" ? auth.user.id : null,
       reviewNote: null,
       reviewedAt: nextStatus === "PUBLISHED" ? now : null,
-      publishedAt: nextStatus === "PUBLISHED" ? now : null,
+      publishedAt: nextStatus === "PUBLISHED" ? scheduled ?? now : null,
       views: 0,
       createdAt: now,
       updatedAt: now,

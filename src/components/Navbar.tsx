@@ -1,5 +1,7 @@
 "use client";
 
+import { PortalTools } from "./PortalTools";
+import { PortalImage } from "@/components/PortalImage";
 import {
   ChevronDown,
   LayoutDashboard,
@@ -22,9 +24,11 @@ import { getInitials } from "@/lib/utils";
 const NAV_LINKS = [
   { href: "/", label: "Beranda" },
   { href: "/profil", label: "Profil" },
+  { href: "/direktori", label: "Direktori" },
   { href: "/berita", label: "Berita" },
   { href: "/opini", label: "Opini Pelajar" },
   { href: "/agenda", label: "Agenda" },
+  { href: "/galeri", label: "Galeri" },
   { href: "/unduhan", label: "Unduhan" },
   { href: "/pojok-aduan", label: "Pojok Aduan" },
 ];
@@ -34,6 +38,7 @@ export function Navbar() {
   const { data: session } = useSession();
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
+  const mobileButton = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const mobileOpen = mobileOpenPath === pathname;
@@ -50,6 +55,7 @@ export function Navbar() {
     }
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
+        if (mobileButton.current?.getAttribute("aria-expanded") === "true") mobileButton.current.focus();
         setMenuOpenPath(null);
         setMobileOpenPath(null);
       }
@@ -85,7 +91,7 @@ export function Navbar() {
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-dark/25 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-30 bg-dark/25 backdrop-blur-[1px] xl:hidden"
           onClick={() => setMobileOpenPath(null)}
           aria-hidden="true"
         />
@@ -95,12 +101,12 @@ export function Navbar() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
           <BrandLogo />
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Utama">
+          <nav className="hidden items-center gap-1 xl:flex" aria-label="Utama">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
-                href={item.href}
-                className={`whitespace-nowrap rounded-xl px-3 py-2 text-sm transition-colors ${
+                href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
+                className={`whitespace-nowrap rounded-full px-2 py-2 text-sm transition-colors ${
                   isActive(item.href)
                     ? "bg-primary-soft font-bold text-ink"
                     : "font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
@@ -112,6 +118,7 @@ export function Navbar() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            <PortalTools />
             {session?.user ? (
               <div className="relative" ref={dropdownRef}>
                 <button
@@ -122,7 +129,7 @@ export function Navbar() {
                   className="flex items-center gap-2 rounded-full border border-line bg-canvas py-1 pr-2.5 pl-1 text-left transition hover:border-primary sm:gap-2.5 sm:pr-3 sm:pl-1.5"
                 >
                   {session.user.image ? (
-                    <img
+                    <PortalImage width={32} height={32} sizes="32px"
                       src={session.user.image}
                       alt={session.user.name || "Pengguna"}
                       referrerPolicy="no-referrer"
@@ -133,7 +140,7 @@ export function Navbar() {
                       {getInitials(session.user.name || "IP")}
                     </div>
                   )}
-                  <div className="hidden text-left sm:block">
+                  <div className="hidden max-w-24 truncate text-left sm:block xl:hidden 2xl:block">
                     <span className="block max-w-[120px] truncate text-xs font-bold text-ink">
                       {session.user.name}
                     </span>
@@ -215,10 +222,11 @@ export function Navbar() {
 
             <button
               type="button"
+              ref={mobileButton}
               onClick={toggleMobile}
               aria-expanded={mobileOpen}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-canvas text-ink lg:hidden"
-              aria-label="Toggle menu navigasi"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-canvas text-ink xl:hidden"
+              aria-label="Menu navigasi"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" />
@@ -230,12 +238,12 @@ export function Navbar() {
         </div>
 
         {mobileOpen && (
-          <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-white px-4 py-4 lg:hidden">
+          <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-white px-4 py-4 xl:hidden">
             <nav className="flex flex-col gap-1" aria-label="Menu Seluler">
               {NAV_LINKS.map((item) => (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
                   onClick={() => setMobileOpenPath(null)}
                   className={`rounded-xl px-3.5 py-2.5 text-sm ${
                     isActive(item.href)

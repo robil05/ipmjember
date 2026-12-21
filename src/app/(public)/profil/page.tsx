@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import {
   AtSign,
@@ -310,6 +311,7 @@ export default async function ProfilPage() {
             berjenjang dari tingkat kecamatan melalui Pimpinan Cabang hingga
             satuan pendidikan Muhammadiyah melalui Pimpinan Ranting.
           </p>
+            <Link className="mt-4 inline-block rounded-xl bg-primary px-5 py-3 text-sm font-bold" href="/direktori">Jelajahi peta cabang dan ranting →</Link>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <div className="min-w-0 rounded-2xl border border-amber-200/80 bg-accent-soft p-5">

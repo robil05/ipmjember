@@ -1,3 +1,4 @@
+import { PortalImage } from "@/components/PortalImage";
 import Link from "next/link";
 
 interface BrandLogoProps {
@@ -22,7 +23,7 @@ export function BrandLogo({
           dark ? "rounded-xl bg-white/95 p-1 shadow-xs" : ""
         }`}
       >
-        <img
+        <PortalImage width={36} height={36} sizes="36px" loading="eager"
           src="/images/logo-ipm-jember.png"
           alt="Logo PD IPM Kabupaten Jember"
           className="h-9 w-9 object-contain sm:h-11 sm:w-11"

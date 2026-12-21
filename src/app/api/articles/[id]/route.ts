@@ -1,7 +1,11 @@
-import { eq } from "drizzle-orm";
+import { canEditArticle, canPublish, isScheduled, parseSchedule } from "@/lib/publication";
+import { ensureRevisions } from "@/db/revisions";
+import { normalizeTags } from "@/lib/editor";
+import { publicContent } from "@/lib/public-content";
+import { and, desc, eq, notInArray } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { articles, users } from "@/db/schema";
+import { articles, revisions, users } from "@/db/schema";
 import { getCurrentUser, requireAuth } from "@/lib/auth";
 import { articleUpdateSchema, getFirstZodError } from "@/lib/validation";
 
@@ -53,7 +57,7 @@ export async function GET(
       );
     }
 
-    if (row.status !== "PUBLISHED") {
+    if (row.status !== "PUBLISHED" || isScheduled(row)) {
       const currentUser = await getCurrentUser();
       if (!currentUser) {
         return NextResponse.json(
@@ -61,7 +65,7 @@ export async function GET(
           { status: 401 }
         );
       }
-      if (currentUser.role !== "ADMIN" && currentUser.id !== row.authorId) {
+      if (!canEditArticle(currentUser,row)) {
         return NextResponse.json(
           { error: "Anda tidak memiliki izin melihat tulisan ini." },
           { status: 403 }
@@ -69,7 +73,7 @@ export async function GET(
       }
     }
 
-    return NextResponse.json({ article: row });
+    return NextResponse.json({ article: row.status === "PUBLISHED" ? publicContent(row) : row });
   } catch (error) {
     console.error("GET /api/articles/[id] error:", error);
     return NextResponse.json(
@@ -101,8 +105,8 @@ export async function PATCH(
       );
     }
 
-    const isAdmin = auth.user.role === "ADMIN";
-    if (!isAdmin && existing.authorId !== auth.user.id) {
+    const isAdmin = canPublish(auth.user.role);
+    if (!canEditArticle(auth.user,existing)) {
       return NextResponse.json(
         { error: "Anda hanya dapat mengubah tulisan milik sendiri." },
         { status: 403 }
@@ -127,6 +131,16 @@ export async function PATCH(
 
     const data = parsed.data;
     const now = new Date();
+    const scheduled = data.schedule ? parseSchedule(data.schedule,now.getTime()) : null;
+    if (data.schedule !== undefined && (!isAdmin || data.status !== "PUBLISHED" || !scheduled)) {
+      return NextResponse.json({error:"Jadwal harus ditetapkan redaksi untuk waktu mendatang dalam WIB."},{status:400});
+    }
+    if (data.expectedUpdate !== undefined && data.expectedUpdate !== existing.updatedAt.getTime()) {
+      return NextResponse.json({error:"Versi artikel berubah. Muat ulang untuk melihat perubahan terbaru."},{status:409});
+    }
+    if (data.status === "REJECTED" && (!isAdmin || !data.revisionNote)) {
+      return NextResponse.json({error:"Catatan revisi wajib diisi redaksi."},{status:400});
+    }
     const nextType = data.type ?? existing.type;
 
     let nextStatus = existing.status;
@@ -139,8 +153,15 @@ export async function PATCH(
     if (isAdmin) {
       if (data.status) {
         nextStatus = data.status;
+        if (nextStatus !== "PUBLISHED") {
+          nextPublishedAt = null;
+          nextReviewedAt = nextStatus === "REJECTED" ? now : null;
+          nextReviewedById = nextStatus === "REJECTED" ? auth.user.id : null;
+          nextReviewNote = nextStatus === "REJECTED" ? data.revisionNote! : null;
+        }
         if (data.status === "PUBLISHED") {
-          nextPublishedAt = existing.publishedAt ?? now;
+          nextPublishedAt = scheduled ?? (isScheduled(existing) ? now : existing.publishedAt ?? now);
+          nextReviewNote = null;
           nextReviewedById = auth.user.id;
           nextReviewedAt = now;
         }
@@ -160,7 +181,9 @@ export async function PATCH(
       nextReviewNote = null;
     }
 
-    await db
+    await ensureRevisions();
+    const saved = await db.transaction(async tx => {
+      const [changed] = await tx
       .update(articles)
       .set({
         type: nextType,
@@ -174,17 +197,31 @@ export async function PATCH(
         category: data.category ?? existing.category,
         tags:
           data.tags !== undefined
-            ? data.tags?.trim() || null
+            ? normalizeTags(data.tags ?? "") || null
             : existing.tags,
         status: nextStatus,
-        featured: nextFeatured,
+        featured: nextStatus === "PUBLISHED" && nextFeatured,
         publishedAt: nextPublishedAt,
         reviewedById: nextReviewedById,
         reviewedAt: nextReviewedAt,
         reviewNote: nextReviewNote,
         updatedAt: now,
       })
-      .where(eq(articles.id, id));
+      .where(and(eq(articles.id, id),eq(articles.updatedAt,existing.updatedAt)))
+      .returning({id:articles.id});
+      if (!changed) return false;
+      const {type,title,excerpt,content,category,featured} = existing;
+      await tx.insert(revisions).values({
+        articleId:id, savedAt:existing.updatedAt,
+        snapshot:JSON.stringify({type,title,excerpt,content,category,featured,
+          tags:existing.tags??"",coverImage:existing.coverImage??""}),
+      });
+      const keep = tx.select({id:revisions.id}).from(revisions)
+        .where(eq(revisions.articleId,id)).orderBy(desc(revisions.id)).limit(10);
+      await tx.delete(revisions).where(and(eq(revisions.articleId,id),notInArray(revisions.id,keep)));
+      return true;
+    });
+    if (!saved) return NextResponse.json({error:"Tulisan berubah. Muat ulang untuk melihat versi terbaru."},{status:409});
 
     const [updated] = await db
       .select()

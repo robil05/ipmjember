@@ -1,3 +1,7 @@
+import { visibleArticle } from "@/db/visibility";
+import { ReadingProgress } from "@/components/ReadingProgress";
+import { PortalImage } from "@/components/PortalImage";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { ArrowLeft, Calendar, Clock, Eye, Feather, Tag } from "lucide-react";
 import type { Metadata } from "next";
@@ -37,7 +41,7 @@ export async function generateMetadata({
       and(
         eq(articles.slug, slug),
         eq(articles.type, "OPINI"),
-        eq(articles.status, "PUBLISHED")
+        visibleArticle()
       )
     )
     .limit(1);
@@ -103,7 +107,7 @@ export default async function OpiniDetailPage({
       and(
         eq(articles.slug, slug),
         eq(articles.type, "OPINI"),
-        eq(articles.status, "PUBLISHED")
+        visibleArticle()
       )
     )
     .limit(1);
@@ -142,7 +146,7 @@ export default async function OpiniDetailPage({
     .leftJoin(users, eq(articles.authorId, users.id))
     .where(
       and(
-        eq(articles.status, "PUBLISHED"),
+        visibleArticle(),
         eq(articles.type, "OPINI"),
         ne(articles.id, article.id)
       )
@@ -163,6 +167,7 @@ export default async function OpiniDetailPage({
       </Link>
 
       <article className="mt-6 rounded-3xl border border-line border-t-4 border-t-primary bg-white p-5 sm:p-12">
+        <ReadingProgress />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-accent-soft px-3.5 py-1 text-xs font-bold text-accent-hover">
             <Feather className="h-3.5 w-3.5 text-accent" />
@@ -196,7 +201,7 @@ export default async function OpiniDetailPage({
 
         {article.coverImage && (
           <div className="mt-7 overflow-hidden rounded-2xl border border-line">
-            <img
+            <PortalImage width={1200} height={600} sizes="(min-width: 1200px) 1200px, 100vw" loading="eager"
               src={article.coverImage}
               alt={article.title}
               className="aspect-[16/8] w-full object-cover"
@@ -226,7 +231,7 @@ export default async function OpiniDetailPage({
           <div className="mt-9 rounded-2xl border border-line bg-canvas-warm p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               {article.author.image ? (
-                <img
+                <ProfilePhoto width={64} height={64} sizes="64px"
                   src={article.author.image}
                   alt={article.author.name}
                   referrerPolicy="no-referrer"

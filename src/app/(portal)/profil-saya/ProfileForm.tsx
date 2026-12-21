@@ -1,5 +1,6 @@
 "use client";
 
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import {
   CheckCircle2,
   ExternalLink,
@@ -139,7 +140,7 @@ export function ProfileForm({ user, stats }: ProfileFormProps) {
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             {image ? (
-              <img
+              <ProfilePhoto width={64} height={64} sizes="64px"
                 src={image}
                 alt={name}
                 referrerPolicy="no-referrer"

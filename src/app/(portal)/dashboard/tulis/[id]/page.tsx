@@ -1,3 +1,4 @@
+import { canEditArticle } from "@/lib/publication";
 import { eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { ArticleEditorForm } from "@/components/ArticleEditorForm";
@@ -30,9 +31,9 @@ export default async function EditArtikelPage({
     notFound();
   }
 
-  if (user.role !== "ADMIN" && article.authorId !== user.id) {
+  if (!canEditArticle(user,article)) {
     redirect("/dashboard");
   }
 
-  return <ArticleEditorForm userRole={user.role} initialArticle={article} />;
+  return <ArticleEditorForm userId={user.id} userRole={user.role} initialArticle={article} />;
 }

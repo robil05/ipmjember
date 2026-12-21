@@ -16,7 +16,10 @@ export function isGoogleAuthConfigured(): boolean {
 }
 
 export function isDevLoginEnabled(): boolean {
-  return process.env.ENABLE_DEV_LOGIN === "true";
+  return process.env.NODE_ENV === "development" &&
+    process.env.ENABLE_DEV_LOGIN === "true" &&
+    !process.env.VERCEL &&
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(process.env.NEXTAUTH_URL ?? "");
 }
 
 function getAdminEmailSet(): Set<string> {
@@ -95,7 +98,8 @@ export const authOptions: NextAuthOptions = {
   },
   providers,
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
+      if (account?.provider === "google" && (profile as { email_verified?: boolean } | undefined)?.email_verified !== true) return false;
       const email = user.email?.trim().toLowerCase();
       if (!email) return false;
 

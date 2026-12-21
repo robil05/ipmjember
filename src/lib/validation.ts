@@ -1,6 +1,20 @@
 import { z } from "zod";
 import { ADUAN_CATEGORIES, DOCUMENT_CATEGORIES } from "./constants";
 
+export function isHttpUrl(value: string) {
+  if (!/^https?:\/\//i.test(value) || /[\s\\]/.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return !url.username && !url.password && !!url.hostname;
+  } catch {
+    return false;
+  }
+}
+
+export function isLocalPath(value: string) {
+  return value.startsWith("/") && !value.startsWith("//") && !value.includes("\\") && !/\s/.test(value);
+}
+
 const optionalMediaUrlSchema = z
   .string()
   .trim()
@@ -8,9 +22,7 @@ const optionalMediaUrlSchema = z
   .refine(
     (val) =>
       val === "" ||
-      val.startsWith("/") ||
-      val.startsWith("https://") ||
-      val.startsWith("http://"),
+      isLocalPath(val) || isHttpUrl(val),
     "URL harus berupa path lokal (/images/...) atau tautan http/https yang valid"
   )
   .optional()
@@ -22,13 +34,14 @@ const optionalHttpUrlSchema = z
   .max(500, "Tautan terlalu panjang")
   .refine(
     (val) =>
-      val === "" || val.startsWith("https://") || val.startsWith("http://"),
+      val === "" || isHttpUrl(val),
     "Tautan pendaftaran harus diawali https:// atau http://"
   )
   .optional()
   .nullable();
 
 export const articleCreateSchema = z.object({
+  schedule: z.string().max(16).optional(),
   type: z.enum(["BERITA", "OPINI"]),
   title: z
     .string()
@@ -53,6 +66,8 @@ export const articleCreateSchema = z.object({
 });
 
 export const articleUpdateSchema = articleCreateSchema.partial().extend({
+  revisionNote: z.string().trim().min(5).max(1000).optional(),
+  expectedUpdate: z.number().int().optional(),
   featured: z.boolean().optional(),
   status: z.enum(["DRAFT", "PENDING", "PUBLISHED", "REJECTED"]).optional(),
 });
@@ -131,7 +146,7 @@ export const profileUpdateSchema = z.object({
 export const adminUserCreateSchema = z.object({
   email: z.string().trim().email("Format email Google tidak valid"),
   name: z.string().trim().min(2, "Nama minimal 2 karakter").max(120),
-  role: z.enum(["ADMIN", "USER"]).default("USER"),
+  role: z.enum(["ADMIN", "EDITOR", "USER"]).default("USER"),
   jabatan: z.string().trim().max(120).optional().nullable(),
   bidang: z.string().trim().max(120).optional().nullable(),
   asalPimpinan: z.string().trim().max(160).optional().nullable(),
@@ -141,7 +156,7 @@ export const adminUserCreateSchema = z.object({
 
 export const adminUserUpdateSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
-  role: z.enum(["ADMIN", "USER"]).optional(),
+  role: z.enum(["ADMIN", "EDITOR", "USER"]).optional(),
   jabatan: z.string().trim().max(120).optional().nullable(),
   bidang: z.string().trim().max(120).optional().nullable(),
   asalPimpinan: z.string().trim().max(160).optional().nullable(),

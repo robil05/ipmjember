@@ -1,3 +1,4 @@
+import { isScheduled } from "@/lib/publication";
 import { desc, eq } from "drizzle-orm";
 import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -29,6 +30,12 @@ export default async function DashboardPage() {
     .where(eq(agendas.authorId, user.id))
     .orderBy(desc(agendas.updatedAt));
 
+  const reviews = [
+    ...myArticles.map(item => ({ ...item, path: "tulis" })),
+    ...myAgendas.map(item => ({ ...item, path: "agenda" })),
+  ].filter(item => item.reviewedAt && ["PUBLISHED", "REJECTED"].includes(item.status))
+    .sort((a, b) => b.reviewedAt!.getTime() - a.reviewedAt!.getTime());
+
   return (
     <div className="space-y-6">
       {user.role === "ADMIN" && (
@@ -47,6 +54,25 @@ export default async function DashboardPage() {
             Buka Antrean Persetujuan
           </Link>
         </div>
+      )}
+
+      {reviews.length > 0 && (
+        <section className="rounded-2xl border border-line bg-white p-5">
+          <h2 className="font-bold">Hasil peninjauan terbaru</h2>
+          <ul className="mt-3 space-y-3 text-sm">
+            {reviews.slice(0, 3).map(item => (
+              <li key={item.path + item.id}>
+                <span className={item.status === "REJECTED" ? "text-red-700" : "text-emerald-700"}>
+                  {item.status === "REJECTED" ? "Perlu revisi" : isScheduled(item) ? "Terjadwal" : "Sudah tayang"}
+                </span>{" · "}
+                <Link className="font-semibold underline" href={"/dashboard/" + item.path + "/" + item.id}>
+                  {item.title}
+                </Link>{" · "}
+                {item.reviewedAt!.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <DashboardContentList

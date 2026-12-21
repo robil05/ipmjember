@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalImage } from "@/components/PortalImage";
 import {
   AlertTriangle,
   CalendarDays,
@@ -502,7 +503,7 @@ export function ApprovalQueueClient({
                     <span>Penulis: {selected.item.authorName}</span>
                   </div>
                   {selected.item.coverImage && (
-                    <img
+                    <PortalImage width={1200} height={600} sizes="(min-width: 1200px) 1200px, 100vw"
                       src={selected.item.coverImage}
                       alt={selected.item.title}
                       className="aspect-[16/8] w-full rounded-2xl object-cover"
@@ -521,7 +522,7 @@ export function ApprovalQueueClient({
               ) : (
                 <div className="space-y-4">
                   {selected.item.coverImage && (
-                    <img
+                    <PortalImage width={1200} height={600} sizes="(min-width: 1200px) 1200px, 100vw"
                       src={selected.item.coverImage}
                       alt={selected.item.title}
                       className="aspect-[16/8] w-full rounded-2xl object-cover"

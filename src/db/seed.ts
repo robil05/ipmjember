@@ -1,5 +1,5 @@
 import "./load-env";
-import { eq, ne } from "drizzle-orm";
+import { eq, notInArray } from "drizzle-orm";
 import { ensureDocumentsTable } from "./documents";
 import { ensureOrgProfileStatsColumns } from "./org-profile";
 import { db } from "./index";
@@ -154,7 +154,7 @@ async function seed() {
     await db.insert(users).values(u).onConflictDoNothing();
   }
 
-  await db.update(users).set({ role: "USER" }).where(ne(users.role, "ADMIN"));
+  await db.update(users).set({ role: "USER" }).where(notInArray(users.role, ["ADMIN","EDITOR","USER"]));
 
   const legacyBidangMigrations: Array<[string, string]> = [
     ["Pimpinan Harian", "Bidang Pengurus Harian"],

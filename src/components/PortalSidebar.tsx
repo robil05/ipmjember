@@ -1,7 +1,11 @@
 "use client";
 
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import {
+  BarChart3,
+  Newspaper,
   Building,
+  Network,
   CalendarPlus,
   CheckSquare,
   ExternalLink,
@@ -91,7 +95,7 @@ export function PortalSidebar({
         <div className="rounded-2xl border border-line bg-canvas p-3.5">
           <div className="flex items-center gap-3">
             {user.image ? (
-              <img
+              <ProfilePhoto width={40} height={40} sizes="40px"
                 src={user.image}
                 alt={user.name}
                 referrerPolicy="no-referrer"
@@ -145,6 +149,23 @@ export function PortalSidebar({
           >
             <LayoutDashboard className="h-4 w-4" />
             Dashboard
+          </Link>
+
+          {user.role !== "USER" && <Link href="/dashboard/redaksi"
+            onClick={()=>setMobileOpenPath(null)}
+            className={"flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold "+
+            (isActive("/dashboard/redaksi")?"bg-primary":"text-ink-muted hover:bg-canvas")}>
+            <Newspaper size={16}/> Meja redaksi
+          </Link>}
+
+          <Link
+            href="/dashboard/statistik"
+            onClick={()=>setMobileOpenPath(null)}
+            className={"flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm " +
+              (isActive("/dashboard/statistik") ? "bg-primary font-bold text-ink" : "font-semibold text-ink-muted hover:bg-canvas")}
+          >
+            <BarChart3 className="h-4 w-4"/>
+            Statistik redaksi
           </Link>
 
           <Link
@@ -246,6 +267,10 @@ export function PortalSidebar({
               )}
             </Link>
 
+            <Link href="/admin/direktori" onClick={()=>setMobileOpenPath(null)}
+              className={"flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold "+(isActive("/admin/direktori")?"bg-primary":"text-ink-muted hover:bg-canvas")}>
+              <Network size={16}/>Kelola direktori
+            </Link>
             <Link
               href="/admin/pengguna"
               onClick={() => setMobileOpenPath(null)}

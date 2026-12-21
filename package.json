@@ -1,12 +1,13 @@
 {
   "name": "ipm-jember-web",
-  "version": "0.1.0",
+  "version": "2.0.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test tests/*.test.ts",
     "db:push": "drizzle-kit push --force",
     "db:seed": "tsx src/db/seed.ts",
     "db:setup": "drizzle-kit push --force && tsx src/db/seed.ts"
@@ -20,6 +21,7 @@
     "next-auth": "^4.24.15",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },

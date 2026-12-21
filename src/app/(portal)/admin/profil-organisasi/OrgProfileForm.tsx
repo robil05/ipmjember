@@ -38,7 +38,7 @@ export function OrgProfileForm({
   const [history, setHistory] = useState(initialProfile?.history ?? "");
   const [address, setAddress] = useState(initialProfile?.address ?? "");
   const [email, setEmail] = useState(
-    initialProfile?.email ?? "sekretariat@ipmjember.or.id"
+    initialProfile?.email ?? "anakpanahmuhammadiyah@ipmjember.or.id"
   );
   const [phone, setPhone] = useState(initialProfile?.phone ?? "");
   const [instagram, setInstagram] = useState(

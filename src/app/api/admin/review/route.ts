@@ -60,6 +60,7 @@ export async function POST(request: NextRequest) {
           .update(articles)
           .set({
             status: "REJECTED",
+            publishedAt: null,
             featured: false,
             reviewedById: auth.user.id,
             reviewedAt: now,

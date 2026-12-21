@@ -1,3 +1,4 @@
+import { visibleArticle } from "@/db/visibility";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { agendas, articles, users } from "@/db/schema";
@@ -60,7 +61,7 @@ export default async function AdminPage() {
   const allPublishedArticles = await db
     .select({ type: articles.type })
     .from(articles)
-    .where(eq(articles.status, "PUBLISHED"));
+    .where(visibleArticle());
 
   const allPublishedAgendas = await db
     .select({ id: agendas.id })

@@ -1,3 +1,4 @@
+import { prepareImage } from "@/lib/upload-image";
 import crypto from "node:crypto";
 import { put } from "@vercel/blob";
 import { NextRequest, NextResponse } from "next/server";
@@ -5,24 +6,20 @@ import { db } from "@/db";
 import {
   detectImageMime,
   ensureMediaAssetsTable,
-  type AllowedImageMime,
 } from "@/db/media";
 import { mediaAssets } from "@/db/schema";
 import { requireAuth } from "@/lib/auth";
 
 const MAX_BYTES = 3 * 1024 * 1024; // 3 MB
 
-const MIME_TO_EXT: Record<AllowedImageMime, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
-
 export async function POST(request: NextRequest) {
   try {
     const auth = await requireAuth();
     if (auth.error) return auth.error;
 
+    if (Number(request.headers.get("content-length")) > MAX_BYTES + 65536) {
+      return NextResponse.json({ error: "Ukuran gambar maksimal 3 MB." }, { status: 413 });
+    }
     const formData = await request.formData().catch(() => null);
     if (!formData) {
       return NextResponse.json(
@@ -39,7 +36,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (file.type && !(file.type in MIME_TO_EXT)) {
+    if (file.type && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       return NextResponse.json(
         { error: "Format gambar hanya mendukung JPG, PNG, atau WebP." },
         { status: 400 }
@@ -54,27 +51,25 @@ export async function POST(request: NextRequest) {
     }
 
     const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const input = Buffer.from(bytes);
 
-    if (buffer.length === 0 || buffer.length > MAX_BYTES) {
-      return NextResponse.json(
-        { error: "Ukuran gambar maksimal 3 MB." },
-        { status: 400 }
-      );
+    const mime = detectImageMime(input);
+    if (!mime || (file.type && file.type !== mime)) {
+      return NextResponse.json({ error: "Format gambar tidak sesuai." }, { status: 400 });
     }
-
-    const detectedMime = detectImageMime(buffer);
-    if (!detectedMime) {
+    const buffer = await prepareImage(input, mime).catch(() => null);
+    if (!buffer || buffer.length > MAX_BYTES) {
       return NextResponse.json(
-        { error: "Isi file tidak valid sebagai gambar JPG, PNG, atau WebP." },
+        { error: "Gunakan gambar statis yang valid, maksimal 25 megapiksel dan 3 MB." },
         { status: 400 }
       );
     }
 
     const id = crypto.randomUUID();
-    const ext = MIME_TO_EXT[detectedMime];
+    const detectedMime = "image/webp";
+    const ext = "webp";
 
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
+    if (process.env.BLOB_READ_WRITE_TOKEN?.trim()) {
       const blob = await put(`uploads/${id}.${ext}`, buffer, {
         access: "public",
         contentType: detectedMime,

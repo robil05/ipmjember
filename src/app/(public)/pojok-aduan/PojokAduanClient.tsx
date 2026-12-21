@@ -112,6 +112,12 @@ function upsertTicketOnDevice(thread: AduanThreadRecord) {
   writeTicketsToDevice([nextItem, ...filtered]);
 }
 
+function refreshSavedTicket(thread: AduanThreadRecord) {
+  if (getSavedTicketsSnapshot().some(t => t.ticketCode === thread.ticketCode)) {
+    upsertTicketOnDevice(thread);
+  }
+}
+
 function removeTicketFromDevice(ticketCode: string) {
   const current = getSavedTicketsSnapshot();
   writeTicketsToDevice(current.filter((t) => t.ticketCode !== ticketCode));
@@ -225,7 +231,7 @@ export function PojokAduanClient() {
         }
         setActiveThread(json.thread);
         setMessages(json.messages || []);
-        upsertTicketOnDevice(json.thread);
+        refreshSavedTicket(json.thread);
         return true;
       } catch {
         if (!options?.silent) {
@@ -294,7 +300,6 @@ export function PojokAduanClient() {
         return;
       }
 
-      upsertTicketOnDevice(json.thread);
       setCreatedResult({
         ticketCode: json.ticketCode,
         thread: json.thread,
@@ -349,7 +354,7 @@ export function PojokAduanClient() {
       setReplyBody("");
       setMessages((prev) => [...prev, json.message]);
       setActiveThread(json.thread);
-      upsertTicketOnDevice(json.thread);
+      refreshSavedTicket(json.thread);
     } catch {
       setChatError("Terjadi kesalahan jaringan saat mengirim pesan.");
     } finally {
@@ -693,10 +698,20 @@ export function PojokAduanClient() {
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                     Gunakan kode ini untuk mengecek balasan dari Tim Advokasi /
-                    Satgas Teman Sebaya PD IPM Jember. Kode ini juga sudah
-                    tersimpan otomatis di browser perangkat ini.
+                    Satgas Teman Sebaya PD IPM Jember. Catat kode secara pribadi. Siapa pun yang memiliki kode bisa membuka percakapan ini.
                   </p>
 
+                  <button type="button" className="mt-3 text-sm font-bold underline"
+                    onClick={() => {
+                      upsertTicketOnDevice(createdResult.thread);
+                      if (!getSavedTicketsSnapshot().some(t => t.ticketCode === createdResult.ticketCode)) {
+                        window.alert("Browser gagal menyimpan tiket. Salin kode dan simpan secara pribadi.");
+                      }
+                    }}>
+                    {savedTickets.some(t => t.ticketCode === createdResult.ticketCode)
+                      ? "Tiket tersimpan di browser ini"
+                      : "Simpan kode dan ringkasan di perangkat pribadi ini"}
+                  </button>
                   <div className="mt-5 flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-dashed border-amber-300 bg-[#FFFDF5] p-5 sm:flex-row">
                     <div>
                       <p className="text-[11px] font-bold tracking-wider text-accent-hover uppercase">

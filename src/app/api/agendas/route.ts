@@ -1,5 +1,6 @@
+import { publicContent } from "@/lib/public-content";
 import crypto from "node:crypto";
-import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, sql, lt } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { agendas, users } from "@/db/schema";
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
     const statusParam = searchParams.get("status");
     const limitRaw = Number(searchParams.get("limit") || "50");
     const limit = Number.isFinite(limitRaw)
-      ? Math.min(Math.max(limitRaw, 1), 100)
+      ? Math.min(Math.max(Math.trunc(limitRaw), 1), 100)
       : 50;
 
     const conditions = [];
@@ -55,9 +56,9 @@ export async function GET(request: NextRequest) {
     const startOfToday = getStartOfTodayWIB();
 
     if (timeframe === "upcoming") {
-      conditions.push(gte(agendas.startDate, startOfToday));
+      conditions.push(gte(sql<number>`coalesce(${agendas.endDate}, ${agendas.startDate})`, startOfToday.getTime()));
     } else if (timeframe === "past") {
-      conditions.push(lt(agendas.startDate, startOfToday));
+      conditions.push(lt(sql<number>`coalesce(${agendas.endDate}, ${agendas.startDate})`, startOfToday.getTime()));
     }
 
     const rows = await db
@@ -100,7 +101,7 @@ export async function GET(request: NextRequest) {
       )
       .limit(limit);
 
-    return NextResponse.json({ agendas: rows });
+    return NextResponse.json({ agendas: scope === "admin" || mine === "true" ? rows : rows.map(publicContent) });
   } catch (error) {
     console.error("GET /api/agendas error:", error);
     return NextResponse.json(
@@ -166,6 +167,7 @@ export async function POST(request: NextRequest) {
         : "PENDING";
 
     const slug = await generateUniqueSlug(data.title, async (candidate) => {
+      if (candidate === "kalender") return true;
       const [found] = await db
         .select({ id: agendas.id })
         .from(agendas)

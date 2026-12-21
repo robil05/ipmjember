@@ -1,6 +1,12 @@
+import { isScheduled, publicationLabel } from "@/lib/publication";
 import { STATUS_META, type ContentStatus } from "@/lib/constants";
 
-export function StatusBadge({ status }: { status: ContentStatus }) {
+export function StatusBadge({ status, publishedAt }: { status: ContentStatus; publishedAt?: Date|string|number|null }) {
+  if (publishedAt && isScheduled({status,publishedAt})) return (
+    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">
+      Terjadwal · {publicationLabel(publishedAt)}
+    </span>
+  );
   const meta = STATUS_META[status];
   return (
     <span

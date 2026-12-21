@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { isScheduled } from "@/lib/publication";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { ContentStatus } from "@/lib/constants";
 import { formatDateID } from "@/lib/utils";
@@ -27,6 +28,7 @@ interface ArticleRow {
   category: string;
   status: ContentStatus;
   featured: boolean;
+  publishedAt: Date|null;
   updatedAt: Date | number | string;
   authorName: string | null;
 }
@@ -418,7 +420,7 @@ export function AdminContentManager({
                     <span className="rounded-lg bg-canvas px-2 py-0.5 text-[11px] font-extrabold text-ink">
                       {item.type}
                     </span>
-                    <StatusBadge status={item.status} />
+                    <StatusBadge status={item.status} publishedAt={item.kind==="article"?item.publishedAt:null} />
                     <span className="text-xs text-ink-muted">
                       {item.category} • {item.authorName || "Anonim"} •{" "}
                       {formatDateID(item.updatedAt)}
@@ -481,7 +483,7 @@ export function AdminContentManager({
                     </button>
                   )}
 
-                  {item.status === "PUBLISHED" && (
+                  {item.status === "PUBLISHED" && !isScheduled(item) && (
                     <Link
                       href={publicHref}
                       title="Lihat halaman publik"

@@ -1,6 +1,6 @@
 import { ArrowUpRight, Clock, MapPin, Users } from "lucide-react";
 import Link from "next/link";
-import { formatDayMonthParts, isPastAgendaDate } from "@/lib/utils";
+import { formatDayMonthParts, agendaStatus } from "@/lib/utils";
 
 export interface AgendaCardItem {
   id: string;
@@ -8,6 +8,7 @@ export interface AgendaCardItem {
   slug: string;
   description: string;
   startDate: Date | number | string;
+  endDate?: Date | number | string | null;
   timeText: string;
   location: string;
   organizer: string;
@@ -16,7 +17,8 @@ export interface AgendaCardItem {
 
 export function AgendaCard({ agenda }: { agenda: AgendaCardItem }) {
   const { day, month, year } = formatDayMonthParts(agenda.startDate);
-  const isPast = isPastAgendaDate(agenda.startDate);
+  const status = agendaStatus(agenda.startDate, agenda.endDate);
+  const isPast = status === "Selesai";
 
   return (
     <Link
@@ -54,9 +56,9 @@ export function AgendaCard({ agenda }: { agenda: AgendaCardItem }) {
           <span className="inline-flex rounded-full border border-amber-200/80 bg-accent-soft px-2.5 py-0.5 text-xs font-bold text-accent-hover">
             {agenda.category}
           </span>
-          {isPast && (
+          {status !== "Akan Datang" && (
             <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600">
-              Terlaksana
+              {status}
             </span>
           )}
         </div>
@@ -67,9 +69,9 @@ export function AgendaCard({ agenda }: { agenda: AgendaCardItem }) {
           <span className="inline-flex rounded-full border border-amber-200/80 bg-accent-soft px-2.5 py-0.5 text-xs font-bold text-accent-hover">
             {agenda.category}
           </span>
-          {isPast && (
+          {status !== "Akan Datang" && (
             <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600">
-              Terlaksana
+              {status}
             </span>
           )}
         </div>

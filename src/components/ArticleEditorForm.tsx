@@ -12,9 +12,12 @@ import {
   Send,
 } from "lucide-react";
 import Link from "next/link";
+import { canPublish, isScheduled, parseSchedule, wibInput } from "@/lib/publication";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImageUploadField } from "@/components/ImageUploadField";
+import { EditorialTools } from "./EditorialTools";
+import { formatSelection, writingStats, normalizeTags } from "@/lib/editor";
 import { RichContent } from "@/components/RichContent";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { ArticleRecord } from "@/db/schema";
@@ -26,17 +29,22 @@ import {
 } from "@/lib/constants";
 
 interface ArticleEditorFormProps {
+  userId: string;
   userRole: UserRole;
   initialArticle?: ArticleRecord;
 }
 
 export function ArticleEditorForm({
+  userId,
   userRole,
   initialArticle,
 }: ArticleEditorFormProps) {
   const router = useRouter();
   const isEditing = Boolean(initialArticle);
-  const isAdmin = userRole === "ADMIN";
+  const isAdmin = canPublish(userRole);
+  const [schedule,setSchedule] = useState(initialArticle?.publishedAt && isScheduled(initialArticle)
+    ? wibInput(initialArticle.publishedAt) : "");
+  const [revisionNote,setRevisionNote] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const errorRef = useRef<HTMLDivElement | null>(null);
 
@@ -59,6 +67,85 @@ export function ArticleEditorForm({
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const draftKey = "ipm:article:" + userId + ":" + (initialArticle?.id ?? "new");
+  const snapshot = JSON.stringify({ type, title, category, excerpt, content, coverImage, tags, featured });
+  const [original] = useState(snapshot);
+  const [backup, setBackup] = useState<string | null>(null);
+  const [storageError, setStorageError] = useState(false);
+  const [ready, setReady] = useState(false);
+  const completed = useRef(false);
+  const lastWrite = useRef<string | null>(null);
+  const dirty = snapshot !== original;
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const saved = localStorage.getItem(draftKey);
+        if (saved && saved !== original) setBackup(saved);
+      } catch {
+        setStorageError(true);
+      }
+      setReady(true);
+    });
+    return () => { active = false; };
+  }, [draftKey, original]);
+
+  useEffect(() => {
+    if (!ready || completed.current || backup) return;
+    if (!dirty) {
+      try {
+        if (lastWrite.current && localStorage.getItem(draftKey) === lastWrite.current) {
+          localStorage.removeItem(draftKey);
+          lastWrite.current = null;
+        }
+      } catch {
+        queueMicrotask(() => setStorageError(true));
+      }
+      return;
+    }
+    try {
+      localStorage.setItem(draftKey, snapshot);
+      lastWrite.current = snapshot;
+    } catch {
+      queueMicrotask(() => setStorageError(true));
+    }
+  }, [draftKey, snapshot, dirty, backup, ready]);
+
+  function clearBackup() {
+    try {
+      if (localStorage.getItem(draftKey) === (backup ?? lastWrite.current)) {
+        localStorage.removeItem(draftKey);
+      }
+    } catch {
+      setStorageError(true);
+    }
+    setBackup(null);
+  }
+
+  function restoreVersion(source: string) {
+    try {
+      const data = JSON.parse(source);
+      if (!data || !["BERITA", "OPINI"].includes(data.type) ||
+          typeof data.featured !== "boolean" ||
+          !["title", "category", "excerpt", "content", "coverImage", "tags"]
+            .every(key => typeof data[key] === "string")) throw Error();
+      setType(data.type);
+      setTitle(data.title);
+      setCategory(data.category);
+      setExcerpt(data.excerpt);
+      setContent(data.content);
+      setCoverImage(data.coverImage);
+      setTags(data.tags);
+      setFeatured(data.featured);
+      setBackup(null);
+    } catch {
+      showError("Salinan lokal rusak dan tidak dapat dipulihkan.");
+    }
+  }
+
+  const stats = writingStats(content);
   const categoryOptions =
     type === "BERITA" ? BERITA_CATEGORIES : OPINI_CATEGORIES;
 
@@ -101,7 +188,8 @@ export function ArticleEditorForm({
     const end = el.selectionEnd;
     const before = content.slice(0, start);
     const after = content.slice(end);
-    const next = `${before}${snippet}${after}`;
+    snippet = formatSelection(snippet, content.slice(start,end));
+    const next = before + snippet + after;
     setContent(next);
     setTimeout(() => {
       el.focus();
@@ -132,7 +220,7 @@ export function ArticleEditorForm({
   }
 
   async function submitWithStatus(
-    targetStatus: "DRAFT" | "PENDING" | "PUBLISHED"
+    targetStatus: "DRAFT" | "PENDING" | "PUBLISHED" | "REJECTED"
   ) {
     setError(null);
     const clientError = validateInputs();
@@ -141,6 +229,14 @@ export function ArticleEditorForm({
       return;
     }
 
+    if (targetStatus==="PUBLISHED" && schedule && !parseSchedule(schedule)) {
+      showError("Pilih waktu mendatang dalam WIB atau kosongkan jadwal untuk langsung tayang.");
+      return;
+    }
+    if (targetStatus==="REJECTED" && revisionNote.trim().length<5) {
+      showError("Tulis catatan revisi minimal 5 karakter.");
+      return;
+    }
     setSubmitting(targetStatus);
     try {
       const endpoint = isEditing
@@ -161,6 +257,9 @@ export function ArticleEditorForm({
           tags,
           featured: isAdmin && type === "BERITA" ? featured : false,
           status: targetStatus,
+          expectedUpdate: initialArticle?.updatedAt ? new Date(initialArticle.updatedAt).getTime() : undefined,
+          schedule: targetStatus==="PUBLISHED" && schedule ? schedule : undefined,
+          revisionNote: targetStatus==="REJECTED" ? revisionNote : undefined,
         }),
       });
       const json = await res.json();
@@ -170,7 +269,10 @@ export function ArticleEditorForm({
         return;
       }
 
-      router.push("/dashboard");
+      completed.current = true;
+      clearBackup();
+      router.push(isAdmin && targetStatus==="PUBLISHED" && schedule ? "/dashboard/redaksi?tab=jadwal" :
+        isAdmin && targetStatus==="REJECTED" ? "/dashboard/redaksi" : "/dashboard");
       router.refresh();
     } catch {
       showError("Terjadi kesalahan jaringan saat menyimpan tulisan.");
@@ -196,9 +298,23 @@ export function ArticleEditorForm({
           </h1>
         </div>
 
-        {initialArticle && <StatusBadge status={initialArticle.status} />}
+        {initialArticle && <StatusBadge status={initialArticle.status} publishedAt={initialArticle.publishedAt} />}
       </div>
 
+      <div role="status" className="rounded-xl bg-accent-soft p-3 text-sm">
+        {backup ? (
+          <>
+            Ada salinan lokal yang belum dikirim. Pemulihan akan mengganti isi formulir.
+            <button type="button" className="ml-3 font-bold underline" onClick={()=>restoreVersion(backup)}>Pulihkan</button>
+            <button type="button" className="ml-3 underline" onClick={clearBackup}>Hapus salinan</button>
+          </>
+        ) : storageError ? "Penyimpanan lokal gagal. Gunakan Simpan Draft."
+          : dirty ? "Perubahan tersimpan di browser ini. Gunakan Simpan Draft untuk menyimpan ke server."
+          : "Perubahan akan disimpan otomatis di browser ini."}
+      </div>
+
+      <fieldset disabled={!ready || !!backup || !!submitting} className="min-w-0 space-y-6">
+        <EditorialTools articleId={userRole==="EDITOR" && initialArticle?.authorId!==userId ? undefined : initialArticle?.id} restore={restoreVersion} choose={setCoverImage} />
       {initialArticle?.status === "REJECTED" && initialArticle.reviewNote && (
         <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
@@ -310,6 +426,7 @@ export function ArticleEditorForm({
             <input
               type="text"
               value={tags}
+              onBlur={()=>setTags(normalizeTags(tags))}
               onChange={(e) => setTags(e.target.value)}
               placeholder="Misal: Taruna Melati, Jember, Literasi"
               className="w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent"
@@ -436,7 +553,7 @@ export function ArticleEditorForm({
                 className="w-full rounded-2xl border border-line-strong bg-white p-4 font-sans text-sm leading-relaxed text-ink outline-none focus:border-accent focus:ring-2 focus:ring-primary/30"
               />
               <p className="text-right text-[11px] text-ink-muted">
-                {content.trim().length} karakter (minimal 30 karakter)
+                {stats.words} kata · {stats.minutes} menit baca · {content.trim().length}/40.000 karakter (minimal 30)
               </p>
             </>
           ) : (
@@ -467,7 +584,22 @@ export function ArticleEditorForm({
           </label>
         )}
 
-        <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-end">
+        {isAdmin && <div className="space-y-3 rounded-2xl border border-line bg-canvas p-4">
+          <label className="block text-sm font-bold">Jadwal terbit (WIB)
+            <input type="datetime-local" value={schedule} onChange={e=>setSchedule(e.target.value)}
+              className="mt-2 block w-full min-w-0 rounded-xl border border-line bg-white p-3 font-normal"/>
+          </label>
+          <p className="text-xs text-ink-muted">Kosongkan untuk langsung tayang. Simpan sebagai draf untuk membatalkan jadwal.</p>
+          {schedule && <button type="button" className="text-sm font-bold underline" onClick={()=>setSchedule("")}>Kosongkan jadwal</button>}
+          {initialArticle && initialArticle.authorId!==userId && <details>
+            <summary className="cursor-pointer text-sm font-bold">Minta revisi penulis</summary>
+            <textarea aria-label="Catatan revisi" maxLength={1000} placeholder="Jelaskan bagian yang perlu diperbaiki" value={revisionNote}
+              onChange={e=>setRevisionNote(e.target.value)} className="my-3 w-full rounded-xl border border-line bg-white p-3"/>
+            <button type="button" className="rounded-xl bg-dark px-4 py-3 text-sm font-bold text-white"
+              onClick={()=>submitWithStatus("REJECTED")}>Simpan perubahan dan kirim revisi</button>
+          </details>}
+        </div>}
+        <div className="flex flex-col-reverse flex-wrap gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             disabled={submitting !== null}
@@ -491,7 +623,7 @@ export function ArticleEditorForm({
             ) : (
               <Send className="h-4 w-4" />
             )}
-            Ajukan ke Admin
+            {isAdmin ? "Kirim ke antrean" : "Ajukan ke Admin"}
           </button>
 
           {isAdmin && (
@@ -506,11 +638,12 @@ export function ArticleEditorForm({
               ) : (
                 <CheckCircle2 className="h-4 w-4 text-primary" />
               )}
-              Tayangkan Langsung
+              {schedule ? "Jadwalkan terbit" : "Tayangkan Langsung"}
             </button>
           )}
         </div>
       </div>
+      </fieldset>
     </div>
   );
 }

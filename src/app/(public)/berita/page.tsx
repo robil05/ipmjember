@@ -1,4 +1,7 @@
-import { and, desc, eq, like, or } from "drizzle-orm";
+import { visibleArticle } from "@/db/visibility";
+import { Pagination } from "@/components/Pagination";
+import { PAGE_SIZE, pageNumber } from "@/lib/pagination";
+import { and, desc, eq, sql, or } from "drizzle-orm";
 import type { Metadata } from "next";
 import { Newspaper, Search } from "lucide-react";
 import Link from "next/link";
@@ -35,7 +38,7 @@ export const metadata: Metadata = {
 export default async function BeritaListPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; q?: string }>;
+  searchParams: Promise<{ page?: string; category?: string; q?: string }>;
 }) {
   const sp = await searchParams;
   const selectedCategory =
@@ -45,7 +48,7 @@ export default async function BeritaListPage({
   const searchQuery = typeof sp.q === "string" ? sp.q.trim() : "";
 
   const conditions = [
-    eq(articles.status, "PUBLISHED"),
+    visibleArticle(),
     eq(articles.type, "BERITA"),
   ];
 
@@ -54,13 +57,16 @@ export default async function BeritaListPage({
   }
 
   if (searchQuery) {
-    const pattern = `%${searchQuery}%`;
     conditions.push(
-      or(like(articles.title, pattern), like(articles.excerpt, pattern))!
+      or(
+        sql`instr(lower(${articles.title}), lower(${searchQuery})) > 0`,
+        sql`instr(lower(${articles.excerpt}), lower(${searchQuery})) > 0`
+      )!
     );
   }
 
-  const rows = await db
+  const page = pageNumber(sp.page);
+  const results = await db
     .select({
       id: articles.id,
       type: articles.type,
@@ -84,7 +90,10 @@ export default async function BeritaListPage({
     .from(articles)
     .leftJoin(users, eq(articles.authorId, users.id))
     .where(and(...conditions))
-    .orderBy(desc(articles.featured), desc(articles.publishedAt), desc(articles.createdAt));
+    .orderBy(desc(articles.featured), desc(articles.publishedAt), desc(articles.createdAt), desc(articles.id))
+    .limit(PAGE_SIZE + 1)
+    .offset((page - 1) * PAGE_SIZE);
+  const rows = results.slice(0, PAGE_SIZE);
 
   const hasActiveFilter = selectedCategory !== "Semua" || searchQuery !== "";
 
@@ -194,6 +203,7 @@ export default async function BeritaListPage({
           </Link>
         </div>
       )}
+      <Pagination page={page} more={results.length > PAGE_SIZE} filters={{ category: sp.category, q: sp.q }} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme inline {
+@theme {
   --color-canvas: #FAF9F6;
   --color-canvas-warm: #FFFDF5;
   --color-line: #E4E4E7;
@@ -15,6 +15,9 @@
   --color-accent-soft: #FFFBEB;
   --color-dark: #18181B;
   --color-dark-hover: #27272A;
+}
+
+@theme inline {
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-lora), ui-serif, Georgia, serif;
   --font-script: var(--font-dancing-script), cursive;
@@ -39,4 +42,104 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* Public portal */
+.portal {
+  --color-ink: #122f29;
+  --color-ink-muted: #485d57;
+  --color-line: #dfe6df;
+  --color-line-strong: #bdcec6;
+  --color-accent: #946000;
+  --color-accent-hover: #805100;
+  --color-canvas: #fafbf7;
+  --color-dark: #112f29;
+  --color-dark-hover: #205746;
+  color: var(--color-ink);
+}
+.portal header {border-bottom: 1px solid var(--color-line)}
+.portal main {scroll-margin-top: 90px; overflow-wrap: anywhere}
+.jember {background: #fffcf0}
+.basis-ipm {background: #facc15; color: #111827}
+.basis-ipm :is(p, svg) {color: inherit}
+.basis-ipm > div > div {border-color: rgb(17 24 39 / 22%)}
+.mark {position: relative; z-index: 0; margin-inline-start:.09em}
+.jember h1 {word-spacing:.045em}
+@media(min-width:1024px) {
+  .jember h1 {font-size:clamp(3rem,4.85vw,4.2rem)}
+}
+@media(max-width:1023px) {
+  .basis-ipm > div > div:nth-child(2) {border-left:0}
+}
+@media(min-width:640px) and (max-width:1023px) {
+  .jember > div:first-child {text-align:center}
+  .jember > div:first-child p {margin-inline:auto;justify-content:center}
+  .jember > div:first-child div.flex {justify-content:center}
+  .jember > div:first-child img {max-width:480px}
+}
+.mark::after {
+  content:""; position:absolute; inset:79% -1% 3%; z-index:-1;
+  background:#ffce23; transform:rotate(-2deg); border-radius:70% 25% 45% 15%;
+}
+.tool {display:grid; place-items:center; width:40px; height:40px; border-radius:50%; cursor:pointer}
+.tool:hover {background:var(--color-primary-soft)}
+.portal button:not(:disabled) {cursor:pointer}
+.portal :focus-visible {outline:3px solid #148367;outline-offset:3px}
+.portal .day, [data-theme=dark] .portal .night {display:none}
+[data-theme=dark] .portal .day {display:block}
+[data-theme=dark] .portal {
+  color-scheme:dark;
+  --color-canvas:#0c1918; --color-canvas-warm:#142622;
+  --color-ink:#f3f6ef; --color-ink-muted:#bbccc4;
+  --color-line:#30453f; --color-line-strong:#52655f;
+  --color-accent:#ffcc54; --color-accent-hover:#ffe29c;
+  --color-primary-soft:#39402b; --color-accent-soft:#2b3226;
+  --color-dark:#164739; --color-dark-hover:#225945;
+}
+[data-theme=dark] .portal :is(.jember,header,.bg-white,[class~="bg-white/90"],[class*="bg-[#FFFDF5]"],[class*="bg-[#FFFBEB]"],[class*="bg-[#FFF9"],.bg-zinc-50,.bg-zinc-100,.bg-zinc-200,.bg-amber-50,dialog) {background-color:#152824}
+[data-theme=dark] .portal :is([class~="text-[#111827]"],[class~="text-[#18181B]"],.text-zinc-900,.text-zinc-800,.text-zinc-700,.text-zinc-600,.text-zinc-500,.text-amber-700,.text-amber-800) {color:var(--color-ink)}
+[data-theme=dark] .portal :is(.bg-primary,.bg-primary-hover,[class~="bg-[#F59E0B]"],[class*="bg-[#FACC15]"]) {color:#122f29}
+[data-theme=dark] .portal .bg-primary [class~="text-[#111827]"] {color:#122f29}
+[data-theme=dark] .portal .hover\:bg-zinc-200\/70:hover {background:#25423c}
+[data-theme=dark] .portal button[aria-pressed=true] {color:#122f29}
+[data-theme=dark] .mark::after {background:#896510}
+[data-theme=dark] .portal :is(input,textarea,select) {background:#0d1e1b;color:#f3f6ef}
+[data-theme=dark] .portal :is(.bg-red-50,.bg-emerald-50,.bg-green-50,.bg-blue-50) {color:#14251d}
+[data-theme=dark] .portal .hover\:bg-white:hover {background:#1b3730}
+@media(max-width: 480px) {
+  .portal header>div:first-child {gap:4px;padding-inline:12px}
+  .portal header>div:first-child>div:last-child {gap:1px}
+  .portal header>div:first-child a[href="/login"] {display:none}
+  .portal .jember h1 {font-size:clamp(1.95rem,9.55vw,2.75rem)}
+  .jember a {padding:12px 15px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  html {scroll-behavior:auto}
+  .portal *, .portal *::before,.portal *::after {animation-duration:0.01ms!important;transition-duration:0.01ms!important}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nawasena-hero {
+    position: relative;
+    animation: nawasena-float 5s ease-in-out infinite;
+    filter: drop-shadow(0 10px 14px rgb(221 142 0 / 14%));
+  }
+  .nawasena-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask: url("/images/logo-griya-nawasena.png") center / contain no-repeat;
+    background: linear-gradient(115deg, transparent 42%, rgb(255 252 210 / 52%) 50%, transparent 58%) 100% 50% / 300% 100% no-repeat;
+    animation: nawasena-shine 7s ease-in-out infinite;
+  }
+  .nawasena-hero:hover { animation-play-state: paused; }
+}
+@keyframes nawasena-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes nawasena-shine {
+  0%, 12% { background-position: 100% 50%; }
+  42%, 100% { background-position: 0% 50%; }
 }

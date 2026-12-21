@@ -72,9 +72,12 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${plusJakarta.variable} ${lora.variable} ${dancingScript.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col overflow-x-clip bg-canvas text-ink">
+        <script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.theme=localStorage.getItem('ipm-theme')==='dark'?'dark':'light'}catch{}" }} />
         <AuthSessionProvider>{children}</AuthSessionProvider>
       </body>
     </html>

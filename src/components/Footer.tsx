@@ -85,6 +85,9 @@ export async function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/direktori" className="hover:text-primary">Direktori PC &amp; PR</Link>
+                </li>
+                <li>
                   <Link href="/berita" className="hover:text-primary">
                     Berita Gerakan
                   </Link>

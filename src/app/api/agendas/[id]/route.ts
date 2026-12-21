@@ -1,3 +1,4 @@
+import { publicContent } from "@/lib/public-content";
 import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -70,7 +71,7 @@ export async function GET(
       }
     }
 
-    return NextResponse.json({ agenda: row });
+    return NextResponse.json({ agenda: row.status === "PUBLISHED" ? publicContent(row) : row });
   } catch (error) {
     console.error("GET /api/agendas/[id] error:", error);
     return NextResponse.json(

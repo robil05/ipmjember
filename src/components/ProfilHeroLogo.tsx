@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalImage } from "@/components/PortalImage";
 import { ArrowRight, BookOpen, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -147,7 +148,7 @@ export function ProfilHeroLogo({
           isMounted ? "scale-[0.98] opacity-70" : "scale-100 opacity-100"
         }`}
       >
-        <img
+        <PortalImage width={200} height={200} sizes="200px"
           src={logoSrc}
           alt="Logo Resmi PD IPM Kabupaten Jember Griya Nawasena"
           className="h-36 w-36 object-contain sm:h-40 sm:w-40"
@@ -234,7 +235,7 @@ export function ProfilHeroLogo({
                         : "translate-y-4 scale-75 opacity-0 lg:translate-x-24 lg:translate-y-0 lg:scale-75"
                     }`}
                   >
-                    <img
+                    <PortalImage width={200} height={200} sizes="200px"
                       src={logoSrc}
                       alt="Logo Griya Nawasena PD IPM Kabupaten Jember"
                       className="h-full w-full object-contain drop-shadow-[0_6px_14px_rgba(217,119,6,0.18)]"

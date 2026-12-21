@@ -1,4 +1,6 @@
-import { and, asc, desc, eq, gte } from "drizzle-orm";
+import { visibleArticle } from "@/db/visibility";
+import { PortalImage } from "@/components/PortalImage";
+import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import {
   ArrowRight,
   BookOpen,
@@ -106,7 +108,7 @@ export default async function HomePage() {
   await ensureOrgProfileStatsColumns();
   const startOfToday = getStartOfTodayWIB();
 
-  const [profileRow, publishedArticles, upcomingAgendas] = await Promise.all([
+  const [profileRow, publishedArticles, upcomingAgendas, popular] = await Promise.all([
     db
       .select()
       .from(orgProfile)
@@ -135,12 +137,12 @@ export default async function HomePage() {
       })
       .from(articles)
       .leftJoin(users, eq(articles.authorId, users.id))
-      .where(eq(articles.status, "PUBLISHED"))
+      .where(visibleArticle())
       .orderBy(
         desc(articles.featured),
         desc(articles.publishedAt),
         desc(articles.createdAt)
-      ),
+      ).limit(7),
     db
       .select({
         id: agendas.id,
@@ -148,6 +150,7 @@ export default async function HomePage() {
         slug: agendas.slug,
         description: agendas.description,
         startDate: agendas.startDate,
+        endDate: agendas.endDate,
         timeText: agendas.timeText,
         location: agendas.location,
         organizer: agendas.organizer,
@@ -157,11 +160,14 @@ export default async function HomePage() {
       .where(
         and(
           eq(agendas.status, "PUBLISHED"),
-          gte(agendas.startDate, startOfToday)
+          gte(sql<number>`coalesce(${agendas.endDate}, ${agendas.startDate})`, startOfToday.getTime())
         )
       )
       .orderBy(asc(agendas.startDate))
       .limit(3),
+    db.select({slug:articles.slug, title:articles.title, type:articles.type, views:articles.views})
+      .from(articles).where(and(visibleArticle(),gte(articles.views,1)))
+      .orderBy(desc(articles.views),desc(articles.publishedAt)).limit(3),
   ]);
 
   const profile = profileRow[0];
@@ -187,257 +193,56 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* SEKSI 1 — Hero "Asymmetric Editorial Split + Bento Stats" (Latar Terang) */}
-      <section className="relative overflow-hidden border-b border-line bg-[#FFFDF5] lg:flex lg:min-h-[calc(100svh-4.5rem)] lg:items-center">
-        {/* Aksen gradasi emas lembut di sudut */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 88% 14%, rgba(250, 204, 21, 0.18) 0%, rgba(245, 158, 11, 0.06) 34%, transparent 60%), radial-gradient(circle at 10% 88%, rgba(250, 204, 21, 0.14) 0%, transparent 48%)",
-          }}
-        />
-        {/* Garis grid tipis dekoratif di sudut */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(24, 24, 27, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(24, 24, 27, 0.045) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
-            maskImage:
-              "radial-gradient(circle at 90% 12%, black 0%, transparent 48%), radial-gradient(circle at 8% 88%, black 0%, transparent 42%)",
-            WebkitMaskImage:
-              "radial-gradient(circle at 90% 12%, black 0%, transparent 48%), radial-gradient(circle at 8% 88%, black 0%, transparent 42%)",
-          }}
-        />
-
-        {/* Ornamen watermark Griya Nawasena + pendaran cahaya emas hangat */}
-        <div
-          className="pointer-events-none absolute inset-0 overflow-hidden select-none"
-          aria-hidden="true"
-        >
-          <div className="absolute top-1/3 right-[-60px] h-[300px] w-[300px] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.34)_0%,rgba(245,158,11,0.16)_40%,transparent_72%)] blur-2xl sm:h-[440px] sm:w-[440px] lg:top-1/2 lg:right-auto lg:left-[54%] lg:h-[600px] lg:w-[600px] lg:-translate-x-1/2" />
-          <img
-            src="/images/logo-griya-nawasena.png"
-            alt=""
-            draggable={false}
-            className="absolute top-6 -right-10 h-auto w-[270px] opacity-[0.11] mix-blend-multiply sm:top-4 sm:-right-6 sm:w-[380px] lg:top-1/2 lg:right-auto lg:left-[54%] lg:w-[540px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:opacity-[0.12] xl:w-[600px]"
-          />
+      <section className="jember">
+        <div className="mx-auto grid max-w-7xl items-center gap-4 px-5 pt-10 sm:px-8 lg:grid-cols-2 lg:gap-0 lg:py-10">
+          <div className="relative z-10">
+            <p className="flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[.16em]"><span className="h-1 w-8 bg-primary"/>PD IPM Kabupaten Jember</p>
+            <h1 className="mt-5 text-[clamp(2.5rem,5.15vw,4.6rem)] font-extrabold leading-[1.05] tracking-[-.055em]">
+              Pelajar Jember,<br/><em className="font-serif font-semibold tracking-[-.055em]">Bergerak</em> <span className="mark">Bersama.</span>
+            </h1>
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">Ruang belajar, menulis, dan berkegiatan bagi pelajar Muhammadiyah di Kabupaten Jember.</p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link className="flex items-center gap-3 rounded-full bg-primary px-5 py-3.5 text-sm font-extrabold text-[#132e29] hover:bg-primary-hover" href="/agenda">Lihat agenda <ArrowRight size={17}/></Link>
+              <a className="flex items-center gap-2 rounded-full border border-line-strong px-5 py-3.5 text-sm font-bold hover:bg-accent-soft" href="#tentang-kami">Kenali IPM</a>
+            </div>
+          </div>
+          <div className="nawasena-hero mx-auto w-full max-w-[240px] sm:max-w-[300px] lg:max-w-[354px]">
+            <PortalImage
+              src="/images/logo-griya-nawasena.png"
+              width={1200}
+              height={1500}
+              sizes="(min-width:1024px) 354px, (min-width:640px) 300px, 240px"
+              loading="eager"
+              className="h-auto w-full"
+              alt="Logo Griya Nawasena PD IPM Kabupaten Jember"
+            />
+          </div>
         </div>
-
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Kolom Kiri — Editorial Modern */}
-            <div className="min-w-0 lg:col-span-7">
-              <p className="text-xs font-bold tracking-[0.18em] text-[#B45309] uppercase">
-                Portal Resmi • {badgePeriode}
-              </p>
-
-              <h1 className="mt-3 break-words text-3xl font-extrabold leading-[1.12] tracking-tight text-[#111827] sm:text-5xl lg:text-[3.25rem]">
-                Pimpinan Daerah Ikatan Pelajar Muhammadiyah{" "}
-                <span className="text-[#D97706]">Kabupaten Jember</span>
-              </h1>
-
-              <div className="mt-6 border-l-4 border-amber-500 pl-4">
-                <p className="font-serif text-base font-semibold italic text-[#111827] sm:text-lg">
-                  &ldquo;Nuun, Walqalami Wa Maa Yasthuruun&rdquo;
-                </p>
-                <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-                  Menggerakkan tradisi literasi, dakwah Islam berkemajuan,
-                  perkaderan, dan advokasi pelajar Muhammadiyah di seluruh
-                  Kabupaten Jember.
-                </p>
-              </div>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <a
-                  href="#tentang-kami"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#111827] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800 sm:w-auto"
-                >
-                  Mengenal PD IPM
-                  <ArrowRight className="h-4 w-4 text-[#FACC15]" />
-                </a>
-                <Link
-                  href="/pojok-aduan"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-300 bg-white px-6 py-3.5 text-sm font-bold text-[#111827] shadow-2xs transition hover:border-amber-500 hover:bg-accent-soft sm:w-auto"
-                >
-                  <ShieldCheck className="h-4 w-4 text-[#D97706]" />
-                  Pojok Aduan Anonim
-                </Link>
-              </div>
-            </div>
-
-            {/* Kolom Kanan — Panel Bento Statistik Asimetris */}
-            <div className="min-w-0 lg:col-span-5">
-              <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                {/* Kartu Utama Lebar (col-span-2) — Kader Aktif */}
-                <div className="relative col-span-2 overflow-hidden rounded-3xl border border-zinc-800 bg-[#111827] p-6 text-white shadow-xl shadow-zinc-900/10 sm:p-7">
-                  <div
-                    className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-amber-400/15 blur-2xl"
-                    aria-hidden="true"
-                  />
-
-                  <div className="relative flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-extrabold tracking-[0.18em] text-[#FBBF24] uppercase">
-                        BASIS GERAKAN JEMBER
-                      </p>
-                      <p className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-                        <AnimatedStatValue value={kaderAktif} />
-                      </p>
-                    </div>
-
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-400/10 text-[#FBBF24]">
-                      <Users className="h-5 w-5" />
-                    </div>
-                  </div>
-
-                  <div className="relative mt-3">
-                    <p className="text-base font-bold text-amber-100 sm:text-lg">
-                      Kader Aktif
-                    </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">
-                      Pelajar Muhammadiyah aktif se-Kabupaten Jember
-                    </p>
-                  </div>
-                </div>
-
-                {/* Kartu Bawah Kiri (col-span-1) — Pimpinan Cabang */}
-                <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-amber-300/80 bg-[#FEF3C7] p-4 text-[#111827] shadow-2xs sm:p-5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-[#B45309] sm:h-10 sm:w-10">
-                    <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
-                  </div>
-                  <div className="mt-4 min-w-0">
-                    <p className="text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
-                      <AnimatedStatValue value={pimpinanCabang} />
-                    </p>
-                    <p className="mt-1 break-words text-xs font-bold leading-snug text-[#111827] sm:text-sm">
-                      Pimpinan Cabang
-                    </p>
-                    <p className="mt-0.5 break-words text-[11px] leading-snug text-amber-900/75 sm:text-xs">
-                      Tingkat Kecamatan
-                    </p>
-                  </div>
-                </div>
-
-                {/* Kartu Bawah Kanan (col-span-1) — Pimpinan Ranting */}
-                <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-line border-t-4 border-t-[#F59E0B] bg-white p-4 text-[#111827] shadow-sm sm:p-5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-[#D97706] sm:h-10 sm:w-10">
-                    <School className="h-4 w-4 sm:h-5 sm:w-5" />
-                  </div>
-                  <div className="mt-4 min-w-0">
-                    <p className="text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
-                      <AnimatedStatValue value={pimpinanRanting} />
-                    </p>
-                    <p className="mt-1 break-words text-xs font-bold leading-snug text-[#111827] sm:text-sm">
-                      Pimpinan Ranting
-                    </p>
-                    <p className="mt-0.5 break-words text-[11px] leading-snug text-ink-muted sm:text-xs">
-                      Sekolah &amp; Madrasah
-                    </p>
-                  </div>
+        <div className="basis-ipm">
+          <div className="mx-auto grid max-w-7xl grid-cols-3 items-center px-3 py-6 sm:px-8 lg:grid-cols-4">
+            <div className="hidden lg:block"><p className="text-xs font-bold tracking-widest text-primary uppercase">Griya Nawasena</p><p className="mt-2 text-sm">{badgePeriode}</p></div>
+            {([[Users,kaderAktif,"Kader aktif"],[Building2,pimpinanCabang,"Cabang"],[School,pimpinanRanting,"Ranting"]] as const).map(([Icon,value,label])=>(
+              <div key={label} className="flex flex-col items-center justify-center gap-1 border-white/20 not-first:border-l sm:flex-row sm:gap-4">
+                <Icon className="hidden text-primary sm:block" size={30} strokeWidth={1.5}/>
+                <div className="text-center sm:text-left">
+                  <strong className="text-2xl font-extrabold sm:text-3xl"><AnimatedStatValue value={value} /></strong>
+                  <p className="mt-1 text-xs font-medium text-white/85 sm:text-sm">{label}</p>
                 </div>
               </div>
-
-              <p className="mt-3 flex items-center gap-2 px-1 text-xs text-ink-muted">
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"
-                  aria-hidden="true"
-                />
-                <span>
-                  Data basis gerakan terkelola resmi oleh PD IPM Kab. Jember
-                </span>
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* SEKSI 2 — Tentang Kami (PD IPM Kabupaten Jember) */}
-      <section
-        id="tentang-kami"
-        className="scroll-mt-20 border-b border-line bg-white py-14 sm:py-20"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-start gap-10 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-5">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-accent uppercase">
-                <History className="h-3.5 w-3.5" />
-                Tentang Kami
-              </span>
-
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
-                PD IPM Kabupaten Jember
-              </h2>
-
-              <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
-                Sebagai bagian dari Ikatan Pelajar Muhammadiyah yang berdiri
-                sejak <strong className="text-ink">18 Juli 1961</strong>, PD
-                IPM Kabupaten Jember pada{" "}
-                <strong className="text-ink">{displayPeriode}</strong>{" "}
-                menghimpun, membina, dan menggerakkan pelajar Muhammadiyah di
-                Pimpinan Cabang dan Pimpinan Ranting se-Kabupaten Jember.
-              </p>
-
-              {profile?.vision && (
-                <blockquote className="mt-5 rounded-2xl border border-amber-200/80 bg-[#FFFDF5] p-4 font-serif text-sm italic leading-relaxed text-ink shadow-2xs">
-                  &ldquo;{profile.vision}&rdquo;
-                </blockquote>
-              )}
-
-              <div className="mt-6">
-                <Link
-                  href="/profil"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#111827] px-5 py-3 text-sm font-bold text-white transition hover:bg-zinc-800 sm:w-auto"
-                >
-                  Pelajari Profil Lengkap
-                  <ArrowRight className="h-4 w-4 text-[#F59E0B]" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="grid gap-4 lg:col-span-7">
-              {PILLARS.map((pillar, idx) => {
-                const Icon = pillar.icon;
-                return (
-                  <div
-                    key={pillar.title}
-                    className="flex min-w-0 items-start gap-4 rounded-2xl border border-line bg-[#FFFDF5] p-5 shadow-2xs transition hover:border-amber-300 hover:shadow-md"
-                  >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-accent-hover">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[11px] font-extrabold tracking-wider text-accent uppercase">
-                        Pilar 0{idx + 1}
-                      </span>
-                      <h3 className="mt-0.5 break-words text-base font-extrabold text-[#111827]">
-                        {pillar.title}
-                      </h3>
-                      <p className="mt-1 break-words text-sm leading-relaxed text-ink-muted">
-                        {pillar.description}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SEKSI 3 — Sorotan Utama (Berita & Opini Pelajar Terbaru) */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-accent uppercase">
               <Newspaper className="h-4 w-4" />
-              Berita &amp; Opini Pelajar Terbaru
+              Berita &amp; Opini Pelajar
             </span>
             <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
-              Sorotan Utama
+              Kabar dari Jember
             </h2>
           </div>
 
@@ -467,7 +272,7 @@ export default async function HomePage() {
               className="group grid overflow-hidden rounded-3xl border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-lg lg:grid-cols-12"
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-[#111827] lg:col-span-6 lg:aspect-auto lg:min-h-[320px]">
-                <img
+                <PortalImage width={1200} height={600} sizes="(min-width: 1200px) 1200px, 100vw" loading="eager"
                   src={
                     featuredArticle.coverImage || "/images/banner-rakerda.svg"
                   }
@@ -575,7 +380,89 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* SEKSI 4 — Agenda Kegiatan & Banner CTA Ganda */}
+      {popular.length > 0 && (
+        <section aria-labelledby="popular" className="mx-auto max-w-7xl px-5 pb-12 sm:px-8">
+          <h2 id="popular" className="mb-6 text-2xl font-extrabold">Paling banyak dibaca</h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            {popular.map((item,i)=><Link key={item.slug} href={"/"+item.type.toLowerCase()+"/"+item.slug}
+              className="flex gap-4 border-t border-line pt-4 hover:text-accent-hover">
+              <span className="font-serif text-4xl italic text-accent-hover">0{i+1}</span>
+              <div><h3 className="font-bold">{item.title}</h3><p className="mt-2 text-xs text-ink-muted">{item.views.toLocaleString("id-ID")} kali dibaca</p></div>
+            </Link>)}
+          </div>
+        </section>
+      )}
+      <section
+        id="tentang-kami"
+        className="scroll-mt-20 border-b border-line bg-white py-14 sm:py-20"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-start gap-10 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-accent uppercase">
+                <History className="h-3.5 w-3.5" />
+                Tentang Kami
+              </span>
+
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
+                PD IPM Kabupaten Jember
+              </h2>
+
+              <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+                Sebagai bagian dari Ikatan Pelajar Muhammadiyah yang berdiri
+                sejak <strong className="text-ink">18 Juli 1961</strong>, PD
+                IPM Kabupaten Jember pada{" "}
+                <strong className="text-ink">{displayPeriode}</strong>{" "}
+                menghimpun, membina, dan menggerakkan pelajar Muhammadiyah di
+                Pimpinan Cabang dan Pimpinan Ranting se-Kabupaten Jember.
+              </p>
+
+              {profile?.vision && (
+                <blockquote className="mt-5 rounded-2xl border border-amber-200/80 bg-[#FFFDF5] p-4 font-serif text-sm italic leading-relaxed text-ink shadow-2xs">
+                  &ldquo;{profile.vision}&rdquo;
+                </blockquote>
+              )}
+
+              <div className="mt-6">
+                <Link
+                  href="/profil"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#111827] px-5 py-3 text-sm font-bold text-white transition hover:bg-zinc-800 sm:w-auto"
+                >
+                  Pelajari Profil Lengkap
+                  <ArrowRight className="h-4 w-4 text-[#F59E0B]" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid gap-4 lg:col-span-7">
+              {PILLARS.map((pillar, idx) => {
+                const Icon = pillar.icon;
+                return (
+                  <div
+                    key={pillar.title}
+                    className="flex min-w-0 items-start gap-4 rounded-2xl border border-line bg-[#FFFDF5] p-5 shadow-2xs transition hover:border-amber-300 hover:shadow-md"
+                  >
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-accent-hover">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-extrabold tracking-wider text-accent uppercase">
+                        Pilar 0{idx + 1}
+                      </span>
+                      <h3 className="mt-0.5 break-words text-base font-extrabold text-[#111827]">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-1 break-words text-sm leading-relaxed text-ink-muted">
+                        {pillar.description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
       <section className="border-t border-line bg-[#FFFDF5] py-14 sm:py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -585,7 +472,7 @@ export default async function HomePage() {
                 Kalender Gerakan Daerah &amp; Cabang
               </span>
               <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
-                Agenda Kegiatan Mendatang
+                Agenda Terkini
               </h2>
             </div>
             <Link
@@ -606,7 +493,7 @@ export default async function HomePage() {
               <div className="rounded-3xl border border-line bg-white p-8 text-center sm:p-10">
                 <CalendarDays className="mx-auto h-9 w-9 text-accent" />
                 <p className="mt-3 text-sm font-semibold text-ink">
-                  Belum ada agenda mendatang yang dijadwalkan.
+                  Belum ada agenda aktif atau mendatang yang dijadwalkan.
                 </p>
                 <p className="mt-1 text-xs text-ink-muted">
                   Pengurus PD, PC, atau PR IPM dapat mengajukan publikasi

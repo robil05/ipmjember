@@ -16,6 +16,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { isScheduled } from "@/lib/publication";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { AgendaRecord, ArticleRecord } from "@/db/schema";
 import type { UserRole } from "@/lib/constants";
@@ -73,7 +74,7 @@ export function DashboardContentList({
   const totalCount = allItems.length;
   const pendingCount = allItems.filter((i) => i.status === "PENDING").length;
   const publishedCount = allItems.filter(
-    (i) => i.status === "PUBLISHED"
+    (i) => i.status === "PUBLISHED" && !isScheduled(i)
   ).length;
   const rejectedCount = allItems.filter((i) => i.status === "REJECTED").length;
 
@@ -255,12 +256,13 @@ export function DashboardContentList({
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <StatusBadge status={item.status} />
+                        <StatusBadge status={item.status} publishedAt={item.publishedAt} />
                         <span className="rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
                           {item.category}
                         </span>
                         <span className="text-xs text-ink-muted">
                           Diperbarui {formatDateID(item.updatedAt)}
+                          {item.status === "PUBLISHED" && !isScheduled(item) && " · "+item.views.toLocaleString("id-ID")+" tayangan"}
                         </span>
                       </div>
                       <h3 className="mt-2.5 break-words text-base font-bold text-ink sm:text-lg">
@@ -272,7 +274,7 @@ export function DashboardContentList({
                     </div>
 
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
-                      {item.status === "PUBLISHED" && (
+                      {item.status === "PUBLISHED" && !isScheduled(item) && (
                         <Link
                           href={
                             item.type === "OPINI"

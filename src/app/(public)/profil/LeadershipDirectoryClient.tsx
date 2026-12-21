@@ -1,5 +1,8 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { replaceFilters } from "@/lib/filter-url";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { AtSign, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -74,8 +77,12 @@ export function LeadershipDirectoryClient({
 }: {
   leaders: SerializedLeader[];
 }) {
-  const [selectedKey, setSelectedKey] = useState<string>("Semua");
-  const [searchQuery, setSearchQuery] = useState("");
+  const params = useSearchParams();
+  const selectedKey = params.get("bidang") || "Semua";
+  const [searchQuery, setSearchQuery] = useState(params.get("q") ?? "");
+  const filters = new URLSearchParams();
+  if (searchQuery) filters.set("q", searchQuery);
+  if (selectedKey !== "Semua") filters.set("bidang", selectedKey);
 
   const activeFilter =
     LEADER_FILTER_OPTIONS.find((opt) => opt.key === selectedKey) ??
@@ -118,14 +125,17 @@ export function LeadershipDirectoryClient({
     selectedKey !== "Semua" || searchQuery.trim().length > 0;
 
   return (
-    <div className="mt-6 space-y-6">
+    <div id="pimpinan" className="mt-6 scroll-mt-24 space-y-6">
       <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted" />
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              replaceFilters({ q: e.target.value });
+            }}
             placeholder="Cari nama atau jabatan pimpinan..."
             aria-label="Cari struktur pimpinan"
             className="w-full rounded-xl border border-line-strong bg-canvas py-2 pr-4 pl-10 text-sm text-ink outline-none focus:border-accent focus:bg-white focus:ring-2 focus:ring-primary/30"
@@ -137,7 +147,8 @@ export function LeadershipDirectoryClient({
             <button
               key={opt.key}
               type="button"
-              onClick={() => setSelectedKey(opt.key)}
+              aria-pressed={activeFilter.key === opt.key}
+              onClick={() => replaceFilters({ bidang: opt.key === "Semua" ? "" : opt.key })}
               className={`min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 selectedKey === opt.key
                   ? "bg-primary text-ink shadow-2xs"
@@ -153,13 +164,12 @@ export function LeadershipDirectoryClient({
       {filteredLeaders.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {filteredLeaders.map((leader) => (
-            <Link
+            <div
               key={leader.id}
-              href={`/penulis/${leader.id}`}
-              className="group min-w-0 rounded-2xl border border-line bg-white p-6 text-center transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-lg hover:shadow-zinc-900/5"
+              className="group relative min-w-0 rounded-2xl border border-line bg-white p-6 text-center transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-lg hover:shadow-zinc-900/5"
             >
               {leader.image ? (
-                <img
+                <ProfilePhoto centered width={80} height={80} sizes="80px"
                   src={leader.image}
                   alt={leader.name}
                   referrerPolicy="no-referrer"
@@ -172,7 +182,9 @@ export function LeadershipDirectoryClient({
               )}
 
               <h3 className="mt-4 break-words text-base font-bold text-ink group-hover:text-accent">
-                {leader.name}
+                <Link href={`/penulis/${leader.id}${filters.size ? "?" + filters : ""}`} className="after:absolute after:inset-0">
+                  {leader.name}
+                </Link>
               </h3>
               <p className="mt-1 break-words text-xs font-bold text-accent">
                 {leader.jabatan || "Pimpinan Daerah"}
@@ -188,24 +200,24 @@ export function LeadershipDirectoryClient({
                   <span className="truncate">{leader.instagram}</span>
                 </span>
               )}
-            </Link>
+            </div>
           ))}
         </div>
       ) : (
         <div className="rounded-2xl border border-line bg-white p-8 text-center">
-          <p className="text-sm font-bold text-ink">
-            Belum ada data pimpinan terdaftar pada filter{" "}
-            <span className="text-accent">{activeFilter.label}</span>.
+          <p role="status" className="break-words text-sm font-bold text-ink">
+            {searchQuery.trim()
+              ? `Tidak ada pimpinan yang cocok dengan “${searchQuery.trim()}” pada filter ${activeFilter.label}.`
+              : `Belum ada pimpinan pada filter ${activeFilter.label}.`}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
-            Admin dapat menambahkan pengurus melalui menu Kelola Pengguna dan
-            mengaktifkan opsi tampil di Struktur Profil.
-          </p>
+          {searchQuery.trim() && (
+            <p className="mt-1 text-xs text-ink-muted">Coba nama atau jabatan lain.</p>
+          )}
           {hasFilter && (
             <button
               type="button"
               onClick={() => {
-                setSelectedKey("Semua");
+                replaceFilters({ q: "", bidang: "" });
                 setSearchQuery("");
               }}
               className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-ink hover:bg-primary-hover"

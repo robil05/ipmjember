@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalImage } from "@/components/PortalImage";
 import {
   AlertCircle,
   ArrowLeft,
@@ -11,7 +12,6 @@ import {
   UserCheck,
 } from "lucide-react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 interface LoginClientProps {
@@ -100,7 +100,6 @@ export function LoginClient({
   callbackUrl,
   whatsappUrl,
 }: LoginClientProps) {
-  const router = useRouter();
   const [loadingTarget, setLoadingTarget] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(
     getErrorMessage(errorCode)
@@ -139,8 +138,7 @@ export function LoginClient({
         roleBadge === "ADMIN"
           ? callbackUrl || "/admin"
           : callbackUrl || "/dashboard";
-      router.push(nextRoute);
-      router.refresh();
+      window.location.replace(nextRoute);
     } catch {
       setLocalError("Terjadi kesalahan saat masuk.");
       setLoadingTarget(null);
@@ -174,7 +172,7 @@ export function LoginClient({
         {/* Centered Brand Header */}
         <div className="mx-auto mt-6 max-w-2xl text-center sm:mt-8">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-200/90 bg-white p-2.5 shadow-md shadow-amber-900/5 sm:h-18 sm:w-18">
-            <img
+            <PortalImage width={96} height={96} sizes="96px"
               src="/images/logo-ipm-jember.png"
               alt="Logo Resmi PD IPM Kabupaten Jember"
               className="h-full w-full object-contain"

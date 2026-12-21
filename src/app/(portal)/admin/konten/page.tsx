@@ -19,6 +19,7 @@ export default async function AdminKontenPage() {
       category: articles.category,
       status: articles.status,
       featured: articles.featured,
+      publishedAt: articles.publishedAt,
       updatedAt: articles.updatedAt,
       authorName: users.name,
     })

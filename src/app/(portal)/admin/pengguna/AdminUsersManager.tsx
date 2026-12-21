@@ -1,5 +1,6 @@
 "use client";
 
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -249,12 +250,12 @@ export function AdminUsersManager({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-          Kelola Pengguna (User &amp; Admin)
+          Kelola Pengguna (User, Editor &amp; Admin)
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
           Setiap akun Google yang masuk otomatis aktif sebagai User tanpa
           persetujuan Admin. Anda dapat mendaftarkan akun lebih awal, mengubah
-          peran antara User dan Admin, atau menonaktifkan akun.
+          peran menjadi User, Editor, atau Admin, atau menonaktifkan akun.
         </p>
       </div>
 
@@ -326,6 +327,7 @@ export function AdminUsersManager({
               className="w-full rounded-xl border border-line-strong px-3.5 py-2 text-sm text-ink outline-none focus:border-accent"
             >
               <option value="USER">User (Aktif Langsung)</option>
+              <option value="EDITOR">Editor (Berita dan Opini)</option>
               <option value="ADMIN">Admin (Akses Penuh)</option>
             </select>
           </div>
@@ -420,7 +422,7 @@ export function AdminUsersManager({
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {(["ALL", "USER", "ADMIN"] as const).map((r) => (
+          {(["ALL", "USER", "EDITOR", "ADMIN"] as const).map((r) => (
             <button
               key={r}
               type="button"
@@ -447,7 +449,7 @@ export function AdminUsersManager({
             >
               <div className="flex min-w-0 items-center gap-3.5">
                 {u.image ? (
-                  <img
+                  <ProfilePhoto width={44} height={44} sizes="44px"
                     src={u.image}
                     alt={u.name}
                     referrerPolicy="no-referrer"
@@ -491,7 +493,8 @@ export function AdminUsersManager({
                   className="rounded-xl border border-line-strong bg-canvas px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-accent"
                 >
                   <option value="USER">USER</option>
-                  <option value="ADMIN">ADMIN</option>
+                  <option value="EDITOR">Editor (Berita dan Opini)</option>
+              <option value="ADMIN">ADMIN</option>
                 </select>
 
                 <select

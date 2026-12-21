@@ -1,3 +1,4 @@
+import { isScheduled } from "@/lib/publication";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -16,7 +17,7 @@ export default async function ProfilSayaPage() {
   if (!user) redirect("/login");
 
   const myArticles = await db
-    .select({ status: articles.status })
+    .select({ status: articles.status, publishedAt:articles.publishedAt })
     .from(articles)
     .where(eq(articles.authorId, user.id));
 
@@ -28,7 +29,7 @@ export default async function ProfilSayaPage() {
   const stats = {
     total: myArticles.length + myAgendas.length,
     published:
-      myArticles.filter((a) => a.status === "PUBLISHED").length +
+      myArticles.filter((a) => a.status === "PUBLISHED" && !isScheduled(a)).length +
       myAgendas.filter((a) => a.status === "PUBLISHED").length,
     pending:
       myArticles.filter((a) => a.status === "PENDING").length +

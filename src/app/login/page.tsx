@@ -1,3 +1,4 @@
+import { isLocalPath } from "@/lib/validation";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -44,8 +45,7 @@ export default async function LoginPage({
 
   const safeCallbackUrl =
     typeof sp.callbackUrl === "string" &&
-    sp.callbackUrl.startsWith("/") &&
-    !sp.callbackUrl.startsWith("//")
+    isLocalPath(sp.callbackUrl)
       ? sp.callbackUrl
       : null;
 

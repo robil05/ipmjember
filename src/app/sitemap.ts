@@ -1,3 +1,5 @@
+import { getUnits } from "@/db/directory";
+import { visibleArticle } from "@/db/visibility";
 import { eq } from "drizzle-orm";
 import type { MetadataRoute } from "next";
 import { db } from "@/db";
@@ -11,6 +13,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
+    {url: baseUrl + "/direktori"},
+    ...(await getUnits()).map(unit=>({url:baseUrl+"/direktori/"+unit.id})),
+    {url: baseUrl + "/galeri", lastModified: now},
+    {url: baseUrl + "/agenda/kalender", lastModified: now},
     {
       url: `${baseUrl}/`,
       lastModified: now,
@@ -66,7 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             publishedAt: articles.publishedAt,
           })
           .from(articles)
-          .where(eq(articles.status, "PUBLISHED")),
+          .where(visibleArticle()),
         db
           .select({
             slug: agendas.slug,

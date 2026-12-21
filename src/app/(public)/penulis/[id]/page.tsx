@@ -1,3 +1,5 @@
+import { visibleArticle } from "@/db/visibility";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { and, desc, eq } from "drizzle-orm";
 import { ArrowLeft, AtSign, Building2, Layers, PenLine } from "lucide-react";
 import type { Metadata } from "next";
@@ -72,11 +74,17 @@ export async function generateMetadata({
 }
 
 export default async function AuthorProfilePage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{ q?: string; bidang?: string }>;
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  const { q, bidang } = await searchParams;
+  const filters = new URLSearchParams();
+  if (typeof q === "string" && q) filters.set("q", q);
+  if (typeof bidang === "string" && bidang) filters.set("bidang", bidang);
 
   const [author] = await db
     .select()
@@ -112,14 +120,14 @@ export default async function AuthorProfilePage({
     .from(articles)
     .leftJoin(users, eq(articles.authorId, users.id))
     .where(
-      and(eq(articles.authorId, author.id), eq(articles.status, "PUBLISHED"))
+      and(eq(articles.authorId, author.id), visibleArticle())
     )
     .orderBy(desc(articles.publishedAt), desc(articles.createdAt));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <Link
-        href="/profil"
+        href={filters.size ? "/profil?" + filters + "#pimpinan" : "/profil"}
         className="inline-flex items-center gap-1.5 text-sm font-bold text-accent hover:underline"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -129,7 +137,7 @@ export default async function AuthorProfilePage({
       <div className="mt-6 rounded-3xl border border-line border-t-4 border-t-primary bg-white p-5 sm:p-10">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
           {author.image ? (
-            <img
+            <ProfilePhoto width={96} height={96} sizes="96px"
               src={author.image}
               alt={author.name}
               referrerPolicy="no-referrer"

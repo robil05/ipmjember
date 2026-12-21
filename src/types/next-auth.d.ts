@@ -1,7 +1,7 @@
 import type { DefaultSession } from "next-auth";
 import type { DefaultJWT } from "next-auth/jwt";
 
-export type UserRole = "ADMIN" | "USER";
+export type UserRole = "ADMIN" | "EDITOR" | "USER";
 
 declare module "next-auth" {
   interface Session {

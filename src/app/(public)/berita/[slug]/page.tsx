@@ -1,3 +1,7 @@
+import { visibleArticle } from "@/db/visibility";
+import { ReadingProgress } from "@/components/ReadingProgress";
+import { PortalImage } from "@/components/PortalImage";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { ArrowLeft, Calendar, Clock, Eye, Tag } from "lucide-react";
 import type { Metadata } from "next";
@@ -37,7 +41,7 @@ export async function generateMetadata({
       and(
         eq(articles.slug, slug),
         eq(articles.type, "BERITA"),
-        eq(articles.status, "PUBLISHED")
+        visibleArticle()
       )
     )
     .limit(1);
@@ -103,7 +107,7 @@ export default async function BeritaDetailPage({
       and(
         eq(articles.slug, slug),
         eq(articles.type, "BERITA"),
-        eq(articles.status, "PUBLISHED")
+        visibleArticle()
       )
     )
     .limit(1);
@@ -142,7 +146,7 @@ export default async function BeritaDetailPage({
     .leftJoin(users, eq(articles.authorId, users.id))
     .where(
       and(
-        eq(articles.status, "PUBLISHED"),
+        visibleArticle(),
         eq(articles.type, "BERITA"),
         ne(articles.id, article.id)
       )
@@ -163,8 +167,9 @@ export default async function BeritaDetailPage({
       </Link>
 
       <article className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+        <ReadingProgress />
         <div className="aspect-[16/8] w-full overflow-hidden bg-dark">
-          <img
+          <PortalImage width={1200} height={600} sizes="(min-width: 1200px) 1200px, 100vw" loading="eager"
             src={article.coverImage || "/images/banner-rakerda.svg"}
             alt={article.title}
             className="h-full w-full object-cover"
@@ -223,7 +228,7 @@ export default async function BeritaDetailPage({
           {article.author && (
             <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-canvas p-5 sm:flex-row sm:items-center">
               {article.author.image ? (
-                <img
+                <ProfilePhoto width={56} height={56} sizes="56px"
                   src={article.author.image}
                   alt={article.author.name}
                   referrerPolicy="no-referrer"

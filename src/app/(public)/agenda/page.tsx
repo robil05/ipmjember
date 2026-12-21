@@ -1,4 +1,6 @@
-import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
+import { Pagination } from "@/components/Pagination";
+import { PAGE_SIZE, pageNumber } from "@/lib/pagination";
+import { and, asc, desc, eq, gte, sql, lt } from "drizzle-orm";
 import type { Metadata } from "next";
 import { CalendarDays } from "lucide-react";
 import Link from "next/link";
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
 export default async function AgendaListPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; category?: string }>;
+  searchParams: Promise<{ page?: string; tab?: string; category?: string }>;
 }) {
   const sp = await searchParams;
   const tab =
@@ -51,22 +53,24 @@ export default async function AgendaListPage({
   const conditions = [eq(agendas.status, "PUBLISHED")];
 
   if (tab === "upcoming") {
-    conditions.push(gte(agendas.startDate, startOfToday));
+    conditions.push(gte(sql<number>`coalesce(${agendas.endDate}, ${agendas.startDate})`, startOfToday.getTime()));
   } else if (tab === "past") {
-    conditions.push(lt(agendas.startDate, startOfToday));
+    conditions.push(lt(sql<number>`coalesce(${agendas.endDate}, ${agendas.startDate})`, startOfToday.getTime()));
   }
 
   if (selectedCategory !== "Semua") {
     conditions.push(eq(agendas.category, selectedCategory));
   }
 
-  const rows = await db
+  const page = pageNumber(sp.page);
+  const results = await db
     .select({
       id: agendas.id,
       title: agendas.title,
       slug: agendas.slug,
       description: agendas.description,
       startDate: agendas.startDate,
+      endDate: agendas.endDate,
       timeText: agendas.timeText,
       location: agendas.location,
       organizer: agendas.organizer,
@@ -75,11 +79,13 @@ export default async function AgendaListPage({
     .from(agendas)
     .where(and(...conditions))
     .orderBy(
-      tab === "upcoming" ? asc(agendas.startDate) : desc(agendas.startDate)
-    );
+      tab === "upcoming" ? asc(agendas.startDate) : desc(agendas.startDate), desc(agendas.id))
+    .limit(PAGE_SIZE + 1)
+    .offset((page - 1) * PAGE_SIZE);
+  const rows = results.slice(0, PAGE_SIZE);
 
   const tabs = [
-    { key: "upcoming", label: "Akan Datang" },
+    { key: "upcoming", label: "Berlangsung & Akan Datang" },
     { key: "past", label: "Selesai" },
     { key: "all", label: "Semua Agenda" },
   ] as const;
@@ -100,6 +106,7 @@ export default async function AgendaListPage({
         </p>
 
         <div className="mt-6 flex flex-wrap gap-2 border-b border-line pb-5">
+          <Link href="/agenda/kalender" className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-[#153b31]"><CalendarDays size={17}/>Buka kalender</Link>
           {tabs.map((item) => {
             const href = `/agenda?tab=${item.key}${
               selectedCategory !== "Semua"
@@ -166,6 +173,7 @@ export default async function AgendaListPage({
           </Link>
         </div>
       )}
+      <Pagination page={page} more={results.length > PAGE_SIZE} filters={{ category: sp.category, tab }} />
     </div>
   );
 }

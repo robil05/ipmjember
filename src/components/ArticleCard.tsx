@@ -1,3 +1,5 @@
+import { PortalImage } from "@/components/PortalImage";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { Clock, Eye, Quote } from "lucide-react";
 import Link from "next/link";
 import {
@@ -61,7 +63,7 @@ export function ArticleCard({ article }: { article: ArticleCardItem }) {
         <div className="mt-6 flex items-center justify-between gap-2 border-t border-line pt-4">
           <div className="flex min-w-0 items-center gap-2.5">
             {article.author?.image ? (
-              <img
+              <ProfilePhoto width={36} height={36} sizes="36px" loading="lazy" decoding="async"
                 src={article.author.image}
                 alt={article.author.name}
                 referrerPolicy="no-referrer"
@@ -95,7 +97,7 @@ export function ArticleCard({ article }: { article: ArticleCardItem }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-lg hover:shadow-zinc-900/5">
       <Link href={href} className="relative block aspect-[16/9] overflow-hidden bg-dark">
-        <img
+        <PortalImage width={1200} height={600} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" loading="lazy" decoding="async"
           src={article.coverImage || "/images/banner-rakerda.svg"}
           alt={article.title}
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"

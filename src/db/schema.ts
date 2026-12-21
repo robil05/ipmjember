@@ -1,12 +1,13 @@
+import type { UnitData } from "../lib/directory";
 import { relations } from "drizzle-orm";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
   email: text("email").notNull().unique(),
   name: text("name").notNull(),
   image: text("image"),
-  role: text("role", { enum: ["ADMIN", "USER"] })
+  role: text("role", { enum: ["ADMIN", "EDITOR", "USER"] })
     .notNull()
     .default("USER"),
   jabatan: text("jabatan"),
@@ -53,6 +54,13 @@ export const articles = sqliteTable("articles", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+export const revisions = sqliteTable("article_revisions", {
+  id: integer("id").primaryKey({autoIncrement:true}),
+  articleId: text("article_id").notNull().references(()=>articles.id,{onDelete:"cascade"}),
+  snapshot: text("snapshot").notNull(),
+  savedAt: integer("saved_at",{mode:"timestamp_ms"}).notNull(),
+}, table=>[index("revisions_article_idx").on(table.articleId,table.id)]);
 
 export const agendas = sqliteTable("agendas", {
   id: text("id").primaryKey(),
@@ -208,3 +216,9 @@ export type MediaAssetRecord = typeof mediaAssets.$inferSelect;
 export type DocumentRecord = typeof documents.$inferSelect;
 export type AduanThreadRecord = typeof aduanThreads.$inferSelect;
 export type AduanMessageRecord = typeof aduanMessages.$inferSelect;
+
+export const directory = sqliteTable("directory_units", {
+  id: text("id").primaryKey(),
+  record: text("record",{mode:"json"}).$type<UnitData & {source:string}>(),
+  updated: integer("updated").notNull(),
+});

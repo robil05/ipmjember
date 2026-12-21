@@ -130,10 +130,15 @@ export function parseTags(tagsString: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
-export function isPastAgendaDate(dateInput: Date | number | string): boolean {
-  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
-  if (Number.isNaN(date.getTime())) return false;
-  return date.getTime() < getStartOfTodayWIB().getTime();
+export function agendaStatus(
+  start: Date | number | string,
+  end?: Date | number | string | null,
+  today = getStartOfTodayWIB()
+) {
+  if (new Date(end ?? start).getTime() < today.getTime()) return "Selesai";
+  return new Date(start).getTime() < today.getTime() + 86_400_000
+    ? "Berlangsung"
+    : "Akan Datang";
 }
 
 export function formatFileSize(bytes: number): string {

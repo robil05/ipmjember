@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalImage } from "@/components/PortalImage";
 import {
   AlertTriangle,
   Crop,
@@ -237,7 +238,7 @@ export function ImageUploadField({
           </div>
         ) : variant === "avatar" ? (
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-line bg-canvas p-4 sm:flex-row">
-            <img
+            <PortalImage width={96} height={96} sizes="96px"
               src={value}
               alt="Pratinjau foto profil"
               referrerPolicy="no-referrer"
@@ -266,7 +267,7 @@ export function ImageUploadField({
           </div>
         ) : (
           <div className="overflow-hidden rounded-xl border border-line bg-canvas">
-            <img
+            <PortalImage width={1200} height={600} sizes="(min-width: 1200px) 1200px, 100vw"
               src={value}
               alt="Pratinjau gambar sampul"
               referrerPolicy="no-referrer"

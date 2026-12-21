@@ -12,5 +12,5 @@ export default async function TulisArtikelPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  return <ArticleEditorForm userRole={user.role} />;
+  return <ArticleEditorForm userId={user.id} userRole={user.role} />;
 }

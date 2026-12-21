@@ -1,9 +1,9 @@
 export type ContentStatus = "DRAFT" | "PENDING" | "PUBLISHED" | "REJECTED";
-export type UserRole = "ADMIN" | "USER";
+export type UserRole = "ADMIN" | "EDITOR" | "USER";
 export type ArticleType = "BERITA" | "OPINI";
 
 export function normalizeUserRole(role?: string | null): UserRole {
-  return role === "ADMIN" ? "ADMIN" : "USER";
+  return role === "ADMIN" || role === "EDITOR" ? role : "USER";
 }
 
 export const PENGURUS_HARIAN_ROLES = [
@@ -203,6 +203,7 @@ export const ROLE_META: Record<
   UserRole,
   { label: string; badgeClass: string }
 > = {
+  EDITOR: {label:"Editor",badgeClass:"bg-indigo-50 text-indigo-800 border-indigo-200"},
   ADMIN: {
     label: "Admin",
     badgeClass: "bg-dark text-primary border-dark",
