@@ -197,8 +197,8 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-7xl items-center gap-4 px-5 pt-10 sm:px-8 lg:grid-cols-2 lg:gap-0 lg:py-10">
           <div className="relative z-10">
             <p className="flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[.16em]"><span className="h-1 w-8 bg-primary"/>PD IPM Kabupaten Jember</p>
-            <h1 className="mt-5 text-[clamp(2.5rem,5.15vw,4.6rem)] font-extrabold leading-[1.05] tracking-[-.055em]">
-              Pelajar Jember,<br/><em className="font-serif font-semibold tracking-[-.055em]">Bergerak</em> <span className="mark">Bersama.</span>
+            <h1 className="mt-5 text-balance text-[clamp(2rem,6vw,3.5rem)] font-extrabold leading-[1.12] tracking-[-.055em]">
+              IPM Jember sebagai <em className="font-serif font-semibold">rumah aktualisasi</em> pelajar kota <span className="mark">pandalungan</span>
             </h1>
             <p className="mt-6 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">Ruang belajar, menulis, dan berkegiatan bagi pelajar Muhammadiyah di Kabupaten Jember.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">

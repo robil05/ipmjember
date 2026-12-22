@@ -9,7 +9,7 @@ import { articles, agendas, documents } from "@/db/schema";
 import { Pagination } from "@/components/Pagination";
 import { pageNumber, PAGE_SIZE } from "@/lib/pagination";
 
-export const metadata = { title: "Cari di portal", robots: { index: false } };
+export const metadata = { title: "Jelajahi IPM Jember", robots: { index: false } };
 
 export default async function Search({ searchParams }: {
   searchParams: Promise<{ q?: string; page?: string }>;
@@ -33,9 +33,9 @@ export default async function Search({ searchParams }: {
   }).from(documents).where(or(match(documents.title),match(documents.description),match(documents.fileName))))
   .orderBy(desc(articles.createdAt),desc(articles.id)).limit(PAGE_SIZE+1).offset((page-1)*PAGE_SIZE) : [];
   return <div className="mx-auto max-w-4xl px-5 py-12">
-    <h1 className="text-3xl font-extrabold">Cari di portal</h1>
+    <h1 className="text-3xl font-extrabold">Jelajahi IPM Jember</h1>
     <form action="/cari" className="my-7 flex gap-2">
-      <input required name="q" aria-label="Kata kunci" maxLength={100} className="min-w-0 flex-1 rounded-xl border border-line bg-white px-4 py-3" defaultValue={q}/>
+      <input required name="q" aria-label="Kata kunci" placeholder="Apa yang ingin kamu cari?" maxLength={100} className="min-w-0 flex-1 rounded-xl border border-line bg-white px-4 py-3" defaultValue={q}/>
       <button className="rounded-xl bg-primary px-6 font-bold text-[#132e29]">Cari</button>
     </form>
     {matches.length>0 && <section className="mb-4 rounded-2xl border border-line bg-white p-5">
