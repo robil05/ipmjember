@@ -37,6 +37,11 @@ const areas:Record<string,string>={Paleran:"Umbulsari",Cakru:"Kencong",Watukebo:
 const branches:Unit[]=pcs.map(name=>({...blank,id:"pc-"+name.toLowerCase().replaceAll(" ","-"),
   name:"PC IPM "+name,district:areas[name]??name,source:directorySource,updated:0,published:true}));
 
+branches.push({
+  ...blank, id: "pc-kasiyan", name: "PC IPM Kasiyan", district: "Puger",
+  source: "", updated: 0, published: true,
+});
+
 const schools: [string,string,string][]=[
   ["sma-3-jember","SMA Muhammadiyah 3 Jember",""],
   ["sanenrejo","Sanenrejo","tempurejo"],

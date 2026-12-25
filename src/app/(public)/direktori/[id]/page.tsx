@@ -10,7 +10,7 @@ type Props={params:Promise<{id:string}>};
 export async function generateMetadata({params}:Props) {
   const {id}=await params;
   const unit=(await load()).find(u=>u.id===id);
-  return {title:unit?.name??"Direktori",alternates:{canonical:"/direktori/"+id}};
+  return {title:unit?.name??"Peta Cabang dan Ranting",alternates:{canonical:"/direktori/"+id}};
 }
 
 export default async function Page({params}:Props){
@@ -22,7 +22,7 @@ export default async function Page({params}:Props){
   const children=all.filter(u=>u.parent===id);
   const action="inline-block rounded-xl border border-line px-4 py-3 text-sm font-bold hover:border-primary";
   return <div className="mx-auto max-w-4xl px-4 py-10">
-    <Link href="/direktori" className="text-sm font-bold text-accent-hover">← Direktori cabang &amp; ranting</Link>
+    <Link href="/direktori" className="text-sm font-bold text-accent-hover">← Peta Cabang dan Ranting</Link>
     <article className="mt-6 space-y-6 rounded-3xl border border-line border-t-4 border-t-primary bg-white p-6 sm:p-10">
       <div className="space-y-3 border-b border-line pb-5">
         <p className="text-xs font-bold uppercase tracking-widest text-accent-hover">Pimpinan {unit.kind==="PC"?"Cabang":"Ranting"}</p>
@@ -39,7 +39,7 @@ export default async function Page({params}:Props){
       </div>
       {unit.kind==="PC" && <section>
         <h2 className="text-xl font-bold">Ranting terdaftar ({children.length})</h2>
-        {!children.length && <p className="mt-2 text-sm text-ink-muted">Belum ada ranting yang terhubung di direktori ini.</p>}
+        {!children.length && <p className="mt-2 text-sm text-ink-muted">Belum ada ranting yang terhubung di peta ini.</p>}
         {children.map(u=><Link className="mt-3 block rounded-xl bg-canvas p-4 font-semibold hover:underline" key={u.id} href={"/direktori/"+u.id}>{u.name} →</Link>)}
       </section>}
       <p className="text-sm text-ink-muted">{unit.updated?"Diperbarui pengelola pada "+new Date(unit.updated).toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta"})+". ":""}

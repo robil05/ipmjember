@@ -28,7 +28,7 @@ export function Directory({units}:{units:Unit[]}) {
     <div className="flex flex-wrap items-end justify-between gap-6">
       <div>
         <p className="mb-3 flex items-center gap-2 text-xs font-extrabold tracking-widest text-accent-hover uppercase"><span className="h-1 w-7 bg-primary"/>Jaringan IPM Jember</p>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Direktori cabang &amp; ranting</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Peta Cabang dan Ranting</h1>
         <p className="mt-3 text-sm text-ink-muted">Pilih kecamatan di peta atau cari nama pimpinan dan sekolah.</p>
       </div>
       <div className="flex gap-6 rounded-2xl bg-[#111827] px-6 py-4 text-white">
@@ -84,7 +84,7 @@ export function Directory({units}:{units:Unit[]}) {
               <span className="flex items-center gap-1.5" key={label}><span style={{background:color}} className="h-3 w-3 rounded-full"/>{label}</span>)}
           </div>
           <p>Angka menunjukkan jumlah entri per kecamatan. Wilayah ranting dapat mengikuti cabang induk. {counts.get("")||0} entri tanpa kecamatan tidak dipetakan.</p>
-          <p>Batas ilustratif dari <a className="underline" href="https://github.com/feiferry/indonesia_geojson">Indonesia GeoJSON</a>. Data awal dari <a className="underline" href={directorySource}>My IPM</a>, belum mencakup semua pimpinan. Jumlah di sini mengikuti isi direktori.</p>
+          <p>Batas ilustratif dari <a className="underline" href="https://github.com/feiferry/indonesia_geojson">Indonesia GeoJSON</a>. Sebagian data awal berasal dari <a className="underline" href={directorySource}>My IPM</a>. Jumlah di peta hanya mencakup cabang dan ranting yang sudah terdaftar.</p>
         </div>
       </section>
       <section className="min-w-0">

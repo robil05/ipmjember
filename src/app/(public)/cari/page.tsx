@@ -39,7 +39,7 @@ export default async function Search({ searchParams }: {
       <button className="rounded-xl bg-primary px-6 font-bold text-[#132e29]">Cari</button>
     </form>
     {matches.length>0 && <section className="mb-4 rounded-2xl border border-line bg-white p-5">
-      <h2 className="font-bold">Direktori · {matches.length} hasil</h2>
+      <h2 className="font-bold">Peta Cabang dan Ranting · {matches.length} hasil</h2>
       {matches.slice(0,4).map(u=><Link className="block py-2 hover:underline" key={u.id} href={"/direktori/"+u.id}>{u.name}</Link>)}
       <Link className="text-sm font-bold text-accent-hover" href={"/direktori?q="+encodeURIComponent(q)}>Lihat di peta →</Link>
     </section>}

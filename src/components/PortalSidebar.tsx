@@ -269,7 +269,7 @@ export function PortalSidebar({
 
             <Link href="/admin/direktori" onClick={()=>setMobileOpenPath(null)}
               className={"flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold "+(isActive("/admin/direktori")?"bg-primary":"text-ink-muted hover:bg-canvas")}>
-              <Network size={16}/>Kelola direktori
+              <Network size={16}/>Kelola Peta Cabang dan Ranting
             </Link>
             <Link
               href="/admin/pengguna"

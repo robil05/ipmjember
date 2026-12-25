@@ -31,7 +31,7 @@ export function Manager({initial}:{initial:Unit[]}){
   }
   async function save(remove=false) {
     if(busy) return;
-    if(remove&&!window.confirm("Hapus "+editing?.name+" dari direktori? Tindakan ini tidak dapat dibatalkan.")) return;
+    if(remove&&!window.confirm("Hapus "+editing?.name+" dari peta cabang dan ranting? Tindakan ini tidak dapat dibatalkan.")) return;
     setBusy(true);setError("");
     try {
       const res=await fetch("/api/admin/direktori",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -50,7 +50,7 @@ export function Manager({initial}:{initial:Unit[]}){
   return <div className="space-y-6">
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-3xl font-extrabold">Kelola direktori</h1>
+        <h1 className="text-3xl font-extrabold">Kelola Peta Cabang dan Ranting</h1>
         <p className="mt-2 text-sm text-ink-muted">{units.filter(u=>u.published).length} tampil · {units.filter(u=>!u.published).length} draf · <Link className="underline" href="/direktori">Lihat peta publik</Link></p>
       </div>
       <button className={button} onClick={()=>open()}>Tambah pimpinan</button>
@@ -97,7 +97,7 @@ export function Manager({initial}:{initial:Unit[]}){
               onChange={e=>setData({...data,[key]:e.target.value===""?null:e.target.valueAsNumber})}/>
           </label>)}
           <p className="text-xs font-normal text-ink-muted sm:col-span-2">Koordinat bersifat opsional. Isi hanya untuk sekretariat publik yang lokasinya sudah dikonfirmasi.</p>
-          <label className="flex items-center gap-2 sm:col-span-2"><input type="checkbox" checked={data.published} onChange={e=>setData({...data,published:e.target.checked})}/>Tampilkan di direktori publik</label>
+          <label className="flex items-center gap-2 sm:col-span-2"><input type="checkbox" checked={data.published} onChange={e=>setData({...data,published:e.target.checked})}/>Tampilkan di peta publik</label>
           {error&&<p role="alert" className="text-red-700 sm:col-span-2">{error}</p>}
           <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">
             {editing&&<button type="button" className="mr-auto text-red-700" onClick={()=>save(true)}>Hapus</button>}

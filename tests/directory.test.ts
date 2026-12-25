@@ -27,3 +27,10 @@ test("Cabang berisi ranting aktif dilindungi",()=>{
   assert.ok(validateRelation({...blank,kind:"PR",parent:"tidak-ada"},"baru",references));
   assert.ok(validateRelation(unit,"duplikat",references));
 });
+
+test("PC IPM Kasiyan dapat dicari dan muncul sekali di Kecamatan Puger", () => {
+  const rows = filterDirectory(references, "kasiyan", "PC", "Puger", "");
+  assert.deepEqual(rows.map(row => row.id), ["pc-kasiyan"]);
+  assert.equal(rows[0].published, true);
+  assert.equal(rows[0].name, "PC IPM Kasiyan");
+});

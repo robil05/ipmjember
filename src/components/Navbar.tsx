@@ -24,7 +24,7 @@ import { getInitials } from "@/lib/utils";
 const NAV_LINKS = [
   { href: "/", label: "Beranda" },
   { href: "/profil", label: "Profil" },
-  { href: "/direktori", label: "Direktori" },
+  { href: "/direktori", label: "Peta Cabang dan Ranting" },
   { href: "/berita", label: "Berita" },
   { href: "/opini", label: "Opini Pelajar" },
   { href: "/agenda", label: "Agenda" },
@@ -98,7 +98,7 @@ export function Navbar() {
       )}
 
       <header className="sticky top-0 z-40 border-t-4 border-primary border-b border-line bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl 2xl:max-w-[90rem] items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
           <BrandLogo />
 
           <nav className="hidden items-center gap-1 xl:flex" aria-label="Utama">
@@ -106,7 +106,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
-                className={`whitespace-nowrap rounded-full px-2 py-2 text-sm transition-colors ${
+                className={`whitespace-nowrap rounded-full px-1.5 py-2 text-sm 2xl:px-2 transition-colors ${
                   isActive(item.href)
                     ? "bg-primary-soft font-bold text-ink"
                     : "font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
