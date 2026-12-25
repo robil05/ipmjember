@@ -1,6 +1,9 @@
+import { splitParagraphs } from "@/lib/profile-text";
+import { compareLeadership, leadershipDepartment } from "@/lib/leadership";
 import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import {
+  ArrowDownRight,
   AtSign,
   Building2,
   Compass,
@@ -23,7 +26,6 @@ import { orgProfile, users } from "@/db/schema";
 import {
   BIDANG_DETAILS,
   PENGURUS_HARIAN_ROLES,
-  normalizeBidangName,
 } from "@/lib/constants";
 import {
   DEFAULT_OG_IMAGE,
@@ -103,13 +105,16 @@ export default async function ProfilPage() {
     name: leader.name,
     image: leader.image,
     jabatan: leader.jabatan,
-    bidang: normalizeBidangName(leader.bidang),
+    bidang: leadershipDepartment(leader),
     instagram: leader.instagram,
-  }));
+  })).sort(compareLeadership);
 
   const displayPeriode = (
     profile?.periode || "Periode Musyda XXIV (2026–2028)"
   ).replace(/2024\s*[–-]\s*2026/, "2026–2028");
+
+  const aboutParagraphs = splitParagraphs(profile?.about);
+  const historyParagraphs = splitParagraphs(profile?.history);
 
   const missionLines = (profile?.mission || "")
     .split("\n")
@@ -126,7 +131,7 @@ export default async function ProfilPage() {
   return (
     <div className="pb-16">
       {/* Header - Clean Editorial Warm White */}
-      <section className="relative overflow-hidden border-b border-line bg-canvas-warm py-10 text-ink sm:py-14">
+      <section className="relative overflow-clip border-b border-line bg-canvas-warm py-10 text-ink sm:py-14">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -135,25 +140,55 @@ export default async function ProfilPage() {
           }}
         />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-3xl">
-              <p className="text-xs font-bold tracking-[0.16em] text-accent uppercase">
-                {displayPeriode}
+          <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+            <div className="min-w-0">
+              <p className="flex flex-col items-start gap-x-3 gap-y-1 sm:flex-row sm:items-center text-xs font-bold tracking-[.13em] text-accent uppercase">
+                <span className="flex items-center gap-3">
+                  <span className="h-1 w-8 rounded-full bg-primary" />
+                  PD IPM Jember
+                </span>
+                <span className="pl-11 sm:border-l sm:border-amber-400 sm:pl-3">{displayPeriode}</span>
               </p>
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                {profile?.name ||
-                  "Pimpinan Daerah Ikatan Pelajar Muhammadiyah Kabupaten Jember"}
+              <h1 className="mt-5 text-balance text-[clamp(1.5rem,7.45vw,3.5rem)] leading-[1.15] font-extrabold tracking-[-.035em] [word-spacing:.055em] lg:text-[clamp(2.5rem,4.2vw,3.5rem)]">
+                Rumah aktualisasi pelajar{" "}
+                <em className="block font-serif font-semibold tracking-[-.04em]">
+                  Kota <span className="mark">Pandalungan</span>
+                </em>
               </h1>
-              <p className="mt-3 font-serif text-lg font-semibold italic text-accent">
-                {profile?.tagline ||
-                  "Nuun, walqalami wama yasturun — Pelajar Jember Berkemajuan"}
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-ink-muted">
-                {profile?.about}
-              </p>
+              <div className="mt-8 max-w-[68ch]">
+                <h2 className="text-pretty text-lg leading-snug font-bold text-ink sm:text-xl">
+                  {profile?.name || "Pimpinan Daerah Ikatan Pelajar Muhammadiyah Kabupaten Jember"}
+                </h2>
+                {profile?.tagline && (
+                  <p className="mt-2 font-serif text-lg font-semibold text-accent italic">
+                    {profile.tagline}
+                  </p>
+                )}
+                <div className="mt-5 space-y-5 text-pretty text-base leading-[1.8] text-ink-muted sm:text-[1.0625rem]">
+                  {aboutParagraphs.map((paragraph, index) => (
+                    <p
+                      key={index}
+                      className={
+                        paragraph.startsWith("IPM Jember:")
+                          ? "border-l-4 border-primary pl-5 font-serif text-xl leading-relaxed font-medium text-ink italic"
+                          : undefined
+                      }
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </div>
+              <a
+                href="#struktur"
+                className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-[#122f29] transition-colors hover:bg-primary-hover"
+              >
+                Kenali pimpinan <ArrowDownRight aria-hidden size={18} />
+              </a>
             </div>
-
-            <ProfilHeroLogo periode={displayPeriode} />
+            <div className="flex justify-center lg:sticky lg:top-28 lg:pt-8">
+              <ProfilHeroLogo periode={displayPeriode} />
+            </div>
           </div>
         </div>
       </section>
@@ -194,20 +229,38 @@ export default async function ProfilPage() {
         </div>
       </section>
 
-      {/* Sejarah Singkat */}
-      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-line bg-white p-7 sm:p-9">
-          <div className="flex items-center gap-3">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-accent-hover">
-              <History className="h-5 w-5" />
+      {/* Jejak dan Khittah */}
+      <section id="jejak" aria-labelledby="judul-jejak" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-12 sm:px-6 lg:px-8">
+        <div className="grid items-start gap-7 rounded-3xl border border-line bg-white px-5 py-7 sm:p-9 lg:grid-cols-[1fr_2.4fr] lg:gap-12 lg:p-12">
+          <div className="lg:sticky lg:top-28">
+            <div className="flex items-center gap-3 text-xs font-bold tracking-[.14em] text-accent uppercase">
+              <History aria-hidden className="size-5" />
+              Sejarah IPM Jember
             </div>
-            <h2 className="text-xl font-extrabold text-ink sm:text-2xl">
-              Jejak &amp; Khittah Gerakan di Jember
+            <h2 id="judul-jejak" className="mt-4 text-balance text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl">
+              Jejak &amp; Khittah{" "}
+              <em className="block font-serif font-semibold">Gerakan di Jember</em>
             </h2>
+            <div aria-hidden className="mt-5 h-1.5 w-16 rounded-full bg-primary" />
           </div>
-          <p className="mt-4 leading-relaxed text-ink-muted">
-            {profile?.history}
-          </p>
+          <div className="min-w-0 max-w-[68ch] space-y-5 text-pretty text-base leading-[1.8] text-ink-muted sm:text-[1.0625rem]">
+            {historyParagraphs.map((paragraph, index) => (
+              <p
+                key={index}
+                className={
+                  index === historyParagraphs.length - 1 && index > 0
+                    ? "border-l-4 border-primary pl-5 font-serif text-xl leading-relaxed text-ink italic"
+                    : undefined
+                }
+              >
+                {paragraph.split(/(\b(?:19|20)\d{2}(?:[–-]\d{4})?\b)/).map((part, position) =>
+                  position % 2 ? (
+                    <strong key={position} className="font-bold text-accent-hover">{part}</strong>
+                  ) : part
+                )}
+              </p>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -280,7 +333,7 @@ export default async function ProfilPage() {
       </section>
 
       {/* Struktur Pimpinan Daerah dengan Filter Bidang */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+      <section id="struktur" className="scroll-mt-16 mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-accent uppercase">
           <Users className="h-4 w-4" />
           Dewan Pimpinan • {displayPeriode}

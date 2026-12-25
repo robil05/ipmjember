@@ -78,15 +78,14 @@ export function LeadershipDirectoryClient({
   leaders: SerializedLeader[];
 }) {
   const params = useSearchParams();
-  const selectedKey = params.get("bidang") || "Semua";
+  const activeFilter =
+    LEADER_FILTER_OPTIONS.find((opt) => opt.key === params.get("bidang")) ??
+    LEADER_FILTER_OPTIONS[0];
+  const selectedKey = activeFilter.key;
   const [searchQuery, setSearchQuery] = useState(params.get("q") ?? "");
   const filters = new URLSearchParams();
   if (searchQuery) filters.set("q", searchQuery);
   if (selectedKey !== "Semua") filters.set("bidang", selectedKey);
-
-  const activeFilter =
-    LEADER_FILTER_OPTIONS.find((opt) => opt.key === selectedKey) ??
-    LEADER_FILTER_OPTIONS[0];
 
   const countsByKey = useMemo(() => {
     const map = new Map<string, number>();
